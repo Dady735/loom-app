@@ -12,6 +12,7 @@ user's own Google Drive. Every operations module is **on hold** until Phase 2.
 | Continue with Google | ✅ Active |
 | Forgot / reset password | ✅ Active |
 | Connect Google Drive + save data to Drive | ✅ Active |
+| Shopify settings in Settings (API URL, Client ID/Secret, OAuth URL — frontend form) | ✅ Active (encrypted in Drive) |
 | Complaint Tracker, Delivery Status Sync, Delay Tracker | ⏸ On hold (Phase 2) |
 | Failed Deliveries, Failed Delivery Radar | ⏸ On hold (Phase 2) |
 | Logistics Search, Shopify/PostEx/Rocket connections | ⏸ On hold (Phase 2) |
@@ -34,7 +35,8 @@ those APIs answer `503 FEATURE_ON_HOLD` (see `lib/features.js` +
 | `/forgot-password` | Sends a Supabase password-reset email. |
 | `/reset-password` | Reached from the reset email; sets a new password. |
 | `/auth/callback` | OAuth/email-confirmation callback; hands the short-lived Google Drive token to the dashboard. |
-| `/dashboard` | Protected workspace: account card, Google Drive connect, Drive data editor, on-hold list, logout. |
+| `/dashboard` | Protected workspace: account card, Google Drive connect, Drive data editor, Shopify settings, on-hold list, logout. |
+| `/dashboard/settings` | Redirects to `/dashboard#shopify-settings`. |
 | `/demo`, `/dashboard/settings`, `/legacy-dashboard.html` | On hold — redirect to `/login` or `/dashboard`. |
 | `/api/health` | `{ status: "ok" }` |
 | `/api/auth/google-drive-session` | Active: one-time Drive-token handoff after Google login. |
@@ -60,6 +62,26 @@ Browser (Next.js on Vercel)
   with Google Identity Services (same `drive.file` scope, same client ID).
 - `workspace.json` lives only in the user's Drive. Deleting the file from
   Drive deletes the Phase 1 data; the app never copies it to a server.
+
+## Shopify settings (Settings section on `/dashboard#shopify-settings`)
+
+The dashboard's **Settings — Shopify** section lets each user add their own
+Shopify app values from the frontend:
+
+- Shopify store domain (e.g. `example.myshopify.com`) and API version (`2025-01`)
+- `SHOPIFY_API_URL` — auto-filled as `https://{store}/admin/api/{version}`, editable
+- `SHOPIFY_CLIENT_ID` — text field
+- `SHOPIFY_CLIENT_SECRET` — masked field with Show/Hide
+- `SHOPIFY_OAUTH_URL` — auto-filled as `https://{store}/admin/oauth/access_token`, editable
+
+On **Save**, the values are encrypted with the user's security passphrase
+(PBKDF2 + AES-GCM, at least 12 characters) and written to
+`shopify-connection.json` in the user's own Drive `ShipmentFlow` folder —
+the same encrypted connection file Phase 2 sync will use (any existing
+access token / courier fields are preserved). **Load saved settings**
+decrypts them back into this tab with the same passphrase. The secret is
+never stored in plain text, `localStorage`, a central database, or Vercel
+env vars by this form. Saving requires Drive to be connected first.
 
 ## Local setup
 

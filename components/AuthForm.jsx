@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { clearDriveSession } from '@/lib/drive-session';
+import { clearDriveHandoff, clearDriveSession } from '@/lib/drive-session';
+import { clearUnlockedConnection } from '@/lib/browser-connection';
 
 const GOOGLE_OAUTH_SCOPES = [
   'openid',
@@ -48,6 +49,13 @@ export default function AuthForm({ mode = 'login' }) {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
       }
+      // A password session can replace the previous account without a Google
+      // OAuth redirect. Never carry its Drive token or decrypted credentials
+      // into the newly authenticated user's dashboard.
+      clearDriveSession();
+      clearUnlockedConnection();
+      window.__shipmentflowDriveToken = '';
+      await clearDriveHandoff();
       router.push('/dashboard'); router.refresh();
     } catch (authError) {
       setError(authError.message || 'Authentication failed. Please try again.');
@@ -61,15 +69,23 @@ export default function AuthForm({ mode = 'login' }) {
     if (!supabase) return setError('Authentication is not configured yet.');
     setLoading(true);
     clearDriveSession();
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        scopes: GOOGLE_OAUTH_SCOPES,
-        queryParams: { access_type: 'offline', prompt: 'consent' }
-      }
-    });
-    if (authError) { setError(authError.message); setLoading(false); }
+    clearUnlockedConnection();
+    window.__shipmentflowDriveToken = '';
+    await clearDriveHandoff();
+    try {
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          scopes: GOOGLE_OAUTH_SCOPES,
+          queryParams: { access_type: 'offline', prompt: 'consent' }
+        }
+      });
+      if (authError) { setError(authError.message); setLoading(false); }
+    } catch (oauthError) {
+      setError(oauthError.message || 'Google sign-in could not be started.');
+      setLoading(false);
+    }
   }
 
   return (

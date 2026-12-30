@@ -14,6 +14,7 @@ export async function POST(request) {
   } catch {
     return apiError('Invalid request body.');
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return apiError('Invalid request body.');
 
   let hostname;
   try {
@@ -27,7 +28,7 @@ export async function POST(request) {
   }
 
   try {
-    const response = await fetch(shopifyAdminUrl(hostname, 'shop.json'), {
+    const response = await fetch(shopifyAdminUrl(hostname, 'shop.json', body.apiVersion), {
       headers: { 'X-Shopify-Access-Token': accessToken, Accept: 'application/json' },
       cache: 'no-store',
       signal: AbortSignal.timeout(12000)

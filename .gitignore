@@ -11,6 +11,9 @@ complaints_db.json
 complaints_settings.json
 dashboard_cache.json
 dashboard_logo.json
+failed_deliveries_state.json
+failed_delivery_radar_state.json
+delivery_sync_state.json
 
 # Dependencies, logs, and editor/OS files
 node_modules/
@@ -22,3 +25,4 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+AGENTS.md

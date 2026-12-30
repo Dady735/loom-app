@@ -12,7 +12,7 @@ export default function SettingsDashboard({ email }) {
         </div>
         <span className="mw-secure-chip">Private to your account</span>
       </div>
-      <Integrations />
+      <Integrations email={email} />
     </WorkspaceShell>
   );
 }

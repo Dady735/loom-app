@@ -5,7 +5,15 @@ export async function middleware(request) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return response;
+  const pathname = request.nextUrl.pathname;
+  const isDashboard = pathname.startsWith('/dashboard') || pathname === '/legacy-dashboard.html';
+  if (!url || !key) {
+    if (!isDashboard) return response;
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/login';
+    loginUrl.search = '';
+    return NextResponse.redirect(loginUrl);
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -21,8 +29,6 @@ export async function middleware(request) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const pathname = request.nextUrl.pathname;
-  const isDashboard = pathname.startsWith('/dashboard');
   const isAuthPage = pathname === '/login' || pathname === '/signup';
 
   if (!user && isDashboard) {
@@ -42,5 +48,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/login', '/signup']
+  matcher: ['/dashboard/:path*', '/legacy-dashboard.html', '/login', '/signup']
 };

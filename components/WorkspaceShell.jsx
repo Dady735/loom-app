@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { clearDriveSession } from '@/lib/drive-session';
+import { clearDriveHandoff, clearDriveSession } from '@/lib/drive-session';
+import { clearUnlockedConnection } from '@/lib/browser-connection';
 
 function NavIcon({ name }) {
   if (name === 'settings') {
@@ -18,11 +19,9 @@ export default function WorkspaceShell({ email, title, eyebrow, active = 'dashbo
 
   async function logout() {
     clearDriveSession();
-    try {
-      await fetch('/api/auth/google-drive-session', { method: 'DELETE', cache: 'no-store' });
-    } catch {
-      // Continue with the Supabase logout even if the local Drive handoff is unavailable.
-    }
+    clearUnlockedConnection();
+    window.__shipmentflowDriveToken = '';
+    await clearDriveHandoff();
     const supabase = createClient();
     if (supabase) await supabase.auth.signOut();
     router.push('/login');
@@ -51,7 +50,7 @@ export default function WorkspaceShell({ email, title, eyebrow, active = 'dashbo
         <header className="mw-topbar">
           <div><h1>{title}</h1><span className="mw-eyebrow">{eyebrow}</span></div>
           <div className="mw-topbar-actions">
-            <Link className="mw-top-link" href="/demo">Demo</Link>
+            <Link className="mw-top-link" href="/dashboard">Operations</Link>
             <span className="mw-user-chip" title={email}>{email}</span>
           </div>
         </header>

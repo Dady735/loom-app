@@ -6,6 +6,7 @@ import { ensureDriveFolder, readDriveJson, saveDriveJson } from '@/lib/drive';
 import { decryptConnection, encryptConnection } from '@/lib/crypto';
 import { normalizeShopifyStore } from '@/lib/shopify';
 import { readDriveSession, saveDriveSession } from '@/lib/drive-session';
+import { clearUnlockedConnection, getUnlockedConnection, setUnlockedConnection } from '@/lib/browser-connection';
 
 let googleLoader;
 
@@ -45,15 +46,21 @@ function ShopifyIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3M9 13h6" /></svg>;
 }
 
-export default function Integrations() {
+export default function Integrations({ email = '' }) {
   const router = useRouter();
   const [googleToken, setGoogleToken] = useState('');
   const [driveMessage, setDriveMessage] = useState('Not connected. Drive API calls happen directly from your browser.');
   const [hasSavedConnection, setHasSavedConnection] = useState(false);
   const [storeUrl, setStoreUrl] = useState('');
+  const [apiVersion, setApiVersion] = useState('2026-10');
   const [accessToken, setAccessToken] = useState('');
+  const [postexToken, setPostexToken] = useState('');
+  const [rocketClientId, setRocketClientId] = useState('');
+  const [rocketToken, setRocketToken] = useState('');
   const [passphrase, setPassphrase] = useState('');
   const [showAccessToken, setShowAccessToken] = useState(false);
+  const [showPostexToken, setShowPostexToken] = useState(false);
+  const [showRocketToken, setShowRocketToken] = useState(false);
   const [showPassphrase, setShowPassphrase] = useState(false);
   const [connection, setConnection] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -61,9 +68,32 @@ export default function Integrations() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const unlocked = useRef(null);
+  const accountEmail = String(email || '').trim().toLowerCase();
 
   useEffect(() => {
     let active = true;
+    // A Settings tab can be reused after an account switch. Never retain the
+    // previous account's decrypted connection or Drive token in this component.
+    const existing = getUnlockedConnection();
+    if (!existing || existing.ownerEmail !== accountEmail) {
+      clearUnlockedConnection();
+      unlocked.current = null;
+    } else {
+      unlocked.current = existing;
+    }
+    window.__shipmentflowDriveToken = '';
+    setGoogleToken('');
+    setConnection(null);
+    setOrders([]);
+    setHasSavedConnection(false);
+    setStoreUrl('');
+    setApiVersion('2026-10');
+    if (existing?.ownerEmail === accountEmail) setApiVersion(existing.apiVersion || '2026-10');
+    setAccessToken('');
+    setPostexToken('');
+    setRocketClientId('');
+    setRocketToken('');
+    setPassphrase('');
 
     async function detectSavedConnection(token) {
       try {
@@ -75,10 +105,11 @@ export default function Integrations() {
     }
 
     async function restoreDrive() {
-      const storedToken = readDriveSession();
+      const storedToken = readDriveSession(accountEmail);
       if (storedToken) {
         if (active) {
           setGoogleToken(storedToken);
+          window.__shipmentflowDriveToken = storedToken;
           setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
         }
         await detectSavedConnection(storedToken);
@@ -87,13 +118,20 @@ export default function Integrations() {
 
       try {
         const response = await fetch('/api/auth/google-drive-session', { cache: 'no-store' });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (active) setDriveMessage('Drive authorization is needed. Use Connect Drive.');
+          return;
+        }
         const data = await response.json();
-        if (!data.token || !active) return;
+        if (!data.token || !active) {
+          if (active) setDriveMessage('Drive authorization is needed. Use Connect Drive.');
+          return;
+        }
         await ensureDriveFolder(data.token);
         if (!active) return;
         setGoogleToken(data.token);
-        saveDriveSession(data.token, data.expiresIn);
+        window.__shipmentflowDriveToken = data.token;
+        saveDriveSession(data.token, data.expiresIn, accountEmail);
         setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
         await detectSavedConnection(data.token);
       } catch {
@@ -103,7 +141,7 @@ export default function Integrations() {
 
     restoreDrive();
     return () => { active = false; };
-  }, []);
+  }, [accountEmail]);
 
   async function connectDrive() {
     setBusy('drive'); setError(''); setMessage('');
@@ -126,8 +164,15 @@ export default function Integrations() {
         client.requestAccessToken();
       });
       await ensureDriveFolder(session.token);
+      // A newly authorized Drive can contain a different connection. Require
+      // an explicit unlock instead of reusing credentials from the old Drive.
+      unlocked.current = null;
+      clearUnlockedConnection();
+      setConnection(null);
+      setOrders([]);
       setGoogleToken(session.token);
-      saveDriveSession(session.token, session.expiresIn);
+      window.__shipmentflowDriveToken = session.token;
+      saveDriveSession(session.token, session.expiresIn, accountEmail);
       setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
       setMessage('Google Drive connected. You can now save an encrypted Shopify connection.');
       try {
@@ -153,14 +198,31 @@ export default function Integrations() {
       const token = accessToken.trim();
       if (token.length < 10) throw new Error('Enter a valid Shopify Admin API access token.');
       if (passphrase.length < 12) throw new Error('Use a security passphrase with at least 12 characters.');
-      const test = await apiRequest('/api/shopify/test', { storeUrl: hostname, accessToken: token });
-      const encrypted = await encryptConnection({ storeUrl: hostname, accessToken: token }, passphrase);
+      const selectedVersion = apiVersion.trim();
+      if (!/^\d{4}-\d{2}$/.test(selectedVersion)) throw new Error('Use a Shopify API version in YYYY-MM format.');
+      const globalConnection = getUnlockedConnection();
+      if (globalConnection && globalConnection.ownerEmail !== accountEmail) clearUnlockedConnection();
+      const existing = unlocked.current?.ownerEmail === accountEmail
+        ? unlocked.current
+        : getUnlockedConnection()?.ownerEmail === accountEmail ? getUnlockedConnection() : null;
+      unlocked.current = existing;
+      const test = await apiRequest('/api/shopify/test', { storeUrl: hostname, accessToken: token, apiVersion: selectedVersion });
+      const connectionToSave = {
+        storeUrl: hostname,
+        accessToken: token,
+        postexToken: postexToken.trim() || existing?.postexToken || '',
+        rocketClientId: rocketClientId.trim() || existing?.rocketClientId || '',
+        rocketToken: rocketToken.trim() || existing?.rocketToken || '',
+        apiVersion: selectedVersion
+      };
+      const encrypted = await encryptConnection(connectionToSave, passphrase);
       await saveDriveJson(googleToken, encrypted);
-      // Keep the unlocked credentials in memory only so sync works immediately after saving.
-      unlocked.current = { storeUrl: hostname, accessToken: token };
+      // Keep unlocked credentials in memory only so sync works immediately after saving.
+      unlocked.current = connectionToSave;
+      setUnlockedConnection(connectionToSave, accountEmail);
       setHasSavedConnection(true);
       setConnection({ storeUrl: hostname, shopName: test.shop?.name });
-      setAccessToken(''); setPassphrase('');
+      setAccessToken(''); setPostexToken(''); setRocketClientId(''); setRocketToken(''); setPassphrase('');
       setMessage(`Encrypted connection saved to your Drive${test.shop?.name ? ` for ${test.shop.name}` : ''}.`);
       router.push('/dashboard');
       router.refresh();
@@ -176,9 +238,21 @@ export default function Integrations() {
     if (!payload) throw new Error('No saved Shopify connection was found in your Drive.');
     const decrypted = await decryptConnection(payload, passphrase);
     const hostname = normalizeShopifyStore(decrypted.storeUrl);
-    unlocked.current = { storeUrl: hostname, accessToken: decrypted.accessToken };
+    unlocked.current = {
+      storeUrl: hostname,
+      accessToken: decrypted.accessToken,
+      postexToken: decrypted.postexToken || '',
+      rocketClientId: decrypted.rocketClientId || '',
+      rocketToken: decrypted.rocketToken || '',
+      apiVersion: /^\d{4}-\d{2}$/.test(String(decrypted.apiVersion || '')) ? decrypted.apiVersion : '2026-10'
+    };
+    setApiVersion(unlocked.current.apiVersion);
+    setUnlockedConnection(unlocked.current, accountEmail);
     setConnection({ storeUrl: hostname });
     setStoreUrl(hostname);
+    setPostexToken(decrypted.postexToken || '');
+    setRocketClientId(decrypted.rocketClientId || '');
+    setRocketToken(decrypted.rocketToken || '');
     setHasSavedConnection(true);
     setPassphrase('');
     return unlocked.current;
@@ -199,7 +273,16 @@ export default function Integrations() {
   async function syncOrders() {
     setBusy('sync'); setError(''); setMessage('');
     try {
-      const current = unlocked.current || await unlockSaved();
+      const globalConnection = getUnlockedConnection();
+      if (globalConnection && globalConnection.ownerEmail !== accountEmail) {
+        clearUnlockedConnection();
+        unlocked.current = null;
+      }
+      let current = unlocked.current?.ownerEmail === accountEmail
+        ? unlocked.current
+        : getUnlockedConnection()?.ownerEmail === accountEmail ? getUnlockedConnection() : null;
+      unlocked.current = current;
+      if (!current) current = await unlockSaved();
       const data = await apiRequest('/api/shopify/sync', current);
       setOrders(data.orders);
       setMessage(`Synced ${data.orders.length} orders. Order data was not saved by ShipmentFlow.`);
@@ -209,8 +292,9 @@ export default function Integrations() {
   }
 
   function clearTab() {
-    unlocked.current = null; setConnection(null); setOrders([]);
-    setAccessToken(''); setPassphrase(''); setMessage('Cleared this tab. The encrypted Drive file was not deleted.');
+    unlocked.current = null; clearUnlockedConnection(); setConnection(null); setOrders([]);
+    setStoreUrl(''); setApiVersion('2026-10');
+    setAccessToken(''); setPostexToken(''); setRocketClientId(''); setRocketToken(''); setPassphrase(''); setMessage('Cleared this tab. The encrypted Drive file was not deleted.');
   }
 
   return <div className="mw-settings-list">
@@ -237,9 +321,23 @@ export default function Integrations() {
         <p className="mw-muted">Connect using your own Shopify custom app. The token is tested before it is encrypted and saved to your Drive.</p>
         <form className="mw-form" onSubmit={saveConnection}>
           <label>Shopify store<input name="shopifyStore" required value={storeUrl} onChange={event => setStoreUrl(event.target.value)} placeholder="your-store.myshopify.com" autoComplete="off" /></label>
+          <label>Shopify API version<input name="shopifyApiVersion" required value={apiVersion} onChange={event => setApiVersion(event.target.value)} placeholder="2026-10" pattern="\d{4}-\d{2}" maxLength={7} autoComplete="off" /></label>
           <label>Admin API access token
             <div className="mw-password-field"><input name="shopifyToken" required type={showAccessToken ? 'text' : 'password'} value={accessToken} onChange={event => setAccessToken(event.target.value)} autoComplete="off" placeholder="Paste your Admin API access token" /><button className="mw-password-toggle" type="button" onClick={() => setShowAccessToken(value => !value)} aria-label={showAccessToken ? 'Hide Shopify token' : 'Show Shopify token'}>{showAccessToken ? 'Hide' : 'Show'}</button></div>
           </label>
+          <details className="mw-help" open={Boolean(postexToken || rocketClientId || rocketToken)}>
+            <summary>Courier API credentials (PostEx required for live tracking; Rocket optional)</summary>
+            <div className="mw-form">
+              <label>PostEx API token
+                <div className="mw-password-field"><input name="postexToken" type={showPostexToken ? 'text' : 'password'} value={postexToken} onChange={event => setPostexToken(event.target.value)} autoComplete="off" placeholder="Paste your PostEx integration token" /><button className="mw-password-toggle" type="button" onClick={() => setShowPostexToken(value => !value)} aria-label={showPostexToken ? 'Hide PostEx token' : 'Show PostEx token'}>{showPostexToken ? 'Hide' : 'Show'}</button></div>
+              </label>
+              <label>Rocket client ID <input name="rocketClientId" value={rocketClientId} onChange={event => setRocketClientId(event.target.value)} autoComplete="off" placeholder="Optional Rocket client ID" /></label>
+              <label>Rocket API token
+                <div className="mw-password-field"><input name="rocketToken" type={showRocketToken ? 'text' : 'password'} value={rocketToken} onChange={event => setRocketToken(event.target.value)} autoComplete="off" placeholder="Optional Rocket API token" /><button className="mw-password-toggle" type="button" onClick={() => setShowRocketToken(value => !value)} aria-label={showRocketToken ? 'Hide Rocket token' : 'Show Rocket token'}>{showRocketToken ? 'Hide' : 'Show'}</button></div>
+              </label>
+              <p className="mw-fine-print">Ye bhi usi security passphrase se encrypted hokar sirf aapke Drive mein save honge.</p>
+            </div>
+          </details>
           <label>Security passphrase
             <div className="mw-password-field"><input name="connectionPassphrase" required type={showPassphrase ? 'text' : 'password'} minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="off" placeholder="At least 12 characters" /><button className="mw-password-toggle" type="button" onClick={() => setShowPassphrase(value => !value)} aria-label={showPassphrase ? 'Hide security passphrase' : 'Show security passphrase'}>{showPassphrase ? 'Hide' : 'Show'}</button></div>
           </label>

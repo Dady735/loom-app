@@ -1,11 +1,20 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Never commit live Apps Script / Drive data
+complaints_db.json
+complaints_settings.json
+dashboard_cache.json
+dashboard_logo.json
+
+# Dependencies, logs, and editor/OS files
+node_modules/
 __pycache__/
 *.pyc
-*.pyo
-.env
-*.db
-node_modules/
-.build/
+*.log
 .DS_Store
-*.sqlite
-loom.db
-shopify_token.json

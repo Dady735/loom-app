@@ -1,0 +1,8 @@
+# Copy to android/key.properties and fill in (never commit key.properties).
+# Create a keystore once with:
+#   keytool -genkey -v -keystore upload-keystore.jks -storetype JKS \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=<your keystore password>
+keyPassword=<your key password>
+keyAlias=upload
+storeFile=../upload-keystore.jks

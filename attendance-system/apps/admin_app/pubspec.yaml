@@ -1,0 +1,38 @@
+name: admin_app
+description: Attendance Admin app — employee management, schedules, salary settings, attendance/holiday/leave management, payroll calculation, reports and audit logs.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # Shared domain logic (salary/attendance calculators, models).
+  attendance_core:
+    path: ../../packages/attendance_core
+  flutter_riverpod: ^2.6.1
+  supabase_flutter: ^2.8.4
+  intl: ^0.19.0
+  uuid: ^4.5.1
+  url_launcher: ^6.3.1
+  share_plus: ^10.1.4
+  path_provider: ^2.1.5
+  pdf: ^3.11.1
+  printing: ^5.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # Optional: drop a built Employee APK here as assets/employee_app.apk
+    # and the Admin app's "Download Employee APK" button will share that
+    # exact bundled file. If absent, the button opens the configured
+    # employee_apk_url (Settings) instead. See docs/BUILD_APKS.md.
+    - assets/employee_app.apk

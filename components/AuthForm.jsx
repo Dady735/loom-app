@@ -4,6 +4,14 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { clearDriveSession } from '@/lib/drive-session';
+
+const GOOGLE_OAUTH_SCOPES = [
+  'openid',
+  'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/userinfo.profile',
+  'https://www.googleapis.com/auth/drive.file'
+].join(' ');
 
 export default function AuthForm({ mode = 'login' }) {
   const router = useRouter();
@@ -48,9 +56,14 @@ export default function AuthForm({ mode = 'login' }) {
     setError(''); setMessage('');
     if (!supabase) return setError('Authentication is not configured yet.');
     setLoading(true);
+    clearDriveSession();
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` }
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        scopes: GOOGLE_OAUTH_SCOPES,
+        queryParams: { access_type: 'offline', prompt: 'consent' }
+      }
     });
     if (authError) { setError(authError.message); setLoading(false); }
   }

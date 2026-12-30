@@ -4,38 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ensureDriveFolder, readDriveJson, saveDriveJson } from '@/lib/drive';
 import { decryptConnection, encryptConnection } from '@/lib/crypto';
 import { normalizeShopifyStore } from '@/lib/shopify';
+import { readDriveSession, saveDriveSession } from '@/lib/drive-session';
 
 let googleLoader;
-
-const DRIVE_TOKEN_KEY = 'shipmentflow.drive.accessToken';
-const DRIVE_EXPIRY_KEY = 'shipmentflow.drive.expiresAt';
-
-function saveDriveSession(token, expiresIn) {
-  if (typeof window === 'undefined') return;
-  try {
-    const lifetime = Math.max(60, Number(expiresIn) || 3600);
-    window.sessionStorage.setItem(DRIVE_TOKEN_KEY, token);
-    window.sessionStorage.setItem(DRIVE_EXPIRY_KEY, String(Date.now() + (lifetime - 60) * 1000));
-  } catch {
-    // The in-memory connection still works if browser storage is unavailable.
-  }
-}
-
-function readDriveSession() {
-  if (typeof window === 'undefined') return null;
-  try {
-    const token = window.sessionStorage.getItem(DRIVE_TOKEN_KEY);
-    const expiresAt = Number(window.sessionStorage.getItem(DRIVE_EXPIRY_KEY));
-    if (!token || !expiresAt || expiresAt <= Date.now()) {
-      window.sessionStorage.removeItem(DRIVE_TOKEN_KEY);
-      window.sessionStorage.removeItem(DRIVE_EXPIRY_KEY);
-      return null;
-    }
-    return token;
-  } catch {
-    return null;
-  }
-}
 
 function loadGoogleIdentity() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
@@ -79,11 +50,35 @@ export default function Integrations() {
   const unlocked = useRef(null);
 
   useEffect(() => {
-    const storedToken = readDriveSession();
-    if (storedToken) {
-      setGoogleToken(storedToken);
-      setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
+    let active = true;
+
+    async function restoreDrive() {
+      const storedToken = readDriveSession();
+      if (storedToken) {
+        if (active) {
+          setGoogleToken(storedToken);
+          setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/auth/google-drive-session', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.token || !active) return;
+        await ensureDriveFolder(data.token);
+        if (!active) return;
+        setGoogleToken(data.token);
+        saveDriveSession(data.token, data.expiresIn);
+        setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
+      } catch {
+        if (active) setDriveMessage('Drive authorization is needed. Use Connect Drive.');
+      }
     }
+
+    restoreDrive();
+    return () => { active = false; };
   }, []);
 
   async function connectDrive() {

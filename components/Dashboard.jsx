@@ -3,11 +3,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { clearDriveSession } from '@/lib/drive-session';
 import Integrations from './Integrations';
 
 export default function Dashboard({ email }) {
   const router = useRouter();
   async function logout() {
+    clearDriveSession();
+    try {
+      await fetch('/api/auth/google-drive-session', { method: 'DELETE', cache: 'no-store' });
+    } catch {
+      // Local Drive state is already cleared; continue with Supabase logout.
+    }
     const supabase = createClient();
     if (supabase) await supabase.auth.signOut();
     router.push('/login'); router.refresh();

@@ -14,6 +14,10 @@ dashboard_logo.json
 
 # Dependencies, logs, and editor/OS files
 node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
 __pycache__/
 *.pyc
 *.log

@@ -136,9 +136,9 @@ The dashboard reads cached snapshots for quick loading. Scheduled jobs refresh t
 └── README.md
 ```
 
-## Public SaaS demo and Vercel deployment
+## Legacy static demo and Vercel deployment
 
-The root static site is a **public MVP only**. Its tracking results use fictional sample shipments `SF1001`, `SF1002`, and `SF1003`, all stored in `app.js` for demonstration. It does not expose live customer records, Drive data, API tokens, or server-side credentials.
+The root static site is a **public MVP only**. Its tracking results use fictional sample shipments `SF1001`, `SF1002`, and `SF1003`, all stored in `app.js` for demonstration. It does not expose live customer records, Drive data, API tokens, or server-side credentials. The full-stack Next.js SaaS is in `app/`.
 
 ### Local preview
 

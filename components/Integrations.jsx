@@ -150,7 +150,8 @@ export default function Integrations() {
       const test = await apiRequest('/api/shopify/test', { storeUrl: hostname, accessToken: token });
       const encrypted = await encryptConnection({ storeUrl: hostname, accessToken: token }, passphrase);
       await saveDriveJson(googleToken, encrypted);
-      unlocked.current = null;
+      // Keep the unlocked credentials in memory only so sync works immediately after saving.
+      unlocked.current = { storeUrl: hostname, accessToken: token };
       setHasSavedConnection(true);
       setConnection({ storeUrl: hostname, shopName: test.shop?.name });
       setAccessToken(''); setPassphrase('');
@@ -181,7 +182,7 @@ export default function Integrations() {
       await unlockSaved();
       setMessage('Connection unlocked for this tab. You can sync orders now.');
     } catch (loadError) {
-      setError(loadError.message || 'Could not unlock the saved connection.');
+      setError(loadError?.message || 'Could not unlock the saved connection. Check the passphrase and try again.');
     } finally { setBusy(''); }
   }
 
@@ -193,7 +194,7 @@ export default function Integrations() {
       setOrders(data.orders);
       setMessage(`Synced ${data.orders.length} orders. Order data was not saved by ShipmentFlow.`);
     } catch (syncError) {
-      setError(syncError.message || 'Could not sync Shopify orders.');
+      setError(syncError?.message || 'Could not sync Shopify orders. Unlock the saved connection and try again.');
     } finally { setBusy(''); }
   }
 
@@ -230,10 +231,10 @@ export default function Integrations() {
             <div className="mw-password-field"><input name="shopifyToken" required type={showAccessToken ? 'text' : 'password'} value={accessToken} onChange={event => setAccessToken(event.target.value)} autoComplete="off" placeholder="Paste your Admin API access token" /><button className="mw-password-toggle" type="button" onClick={() => setShowAccessToken(value => !value)} aria-label={showAccessToken ? 'Hide Shopify token' : 'Show Shopify token'}>{showAccessToken ? 'Hide' : 'Show'}</button></div>
           </label>
           <label>Security passphrase
-            <div className="mw-password-field"><input name="connectionPassphrase" required type={showPassphrase ? 'text' : 'password'} minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="new-password" placeholder="At least 12 characters" /><button className="mw-password-toggle" type="button" onClick={() => setShowPassphrase(value => !value)} aria-label={showPassphrase ? 'Hide security passphrase' : 'Show security passphrase'}>{showPassphrase ? 'Hide' : 'Show'}</button></div>
+            <div className="mw-password-field"><input name="connectionPassphrase" required type={showPassphrase ? 'text' : 'password'} minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="off" placeholder="At least 12 characters" /><button className="mw-password-toggle" type="button" onClick={() => setShowPassphrase(value => !value)} aria-label={showPassphrase ? 'Hide security passphrase' : 'Show security passphrase'}>{showPassphrase ? 'Hide' : 'Show'}</button></div>
           </label>
-          <p className="mw-fine-print">Remember this passphrase. It is required to decrypt the saved connection on another device. Do not paste a Shopify client secret here.</p>
-          <div className="mw-button-row"><button className="mw-button mw-button-primary" type="submit" disabled={Boolean(busy)}>{busy === 'save' ? 'Saving…' : 'Encrypt & save to Drive'}</button><button className="mw-button mw-button-secondary" type="button" onClick={loadConnection} disabled={Boolean(busy)}>Load saved connection</button><button className="mw-button mw-button-secondary" type="button" onClick={syncOrders} disabled={Boolean(busy)}>Sync 10 orders</button><button className="mw-button mw-button-ghost" type="button" onClick={clearTab}>Clear this tab</button></div>
+          <p className="mw-fine-print">{hasSavedConnection ? 'Saved connection found. Enter the exact passphrase used when saving it. If you forgot it, paste a new Admin API token and choose a new passphrase to replace the saved connection.' : 'Remember this passphrase. It is required to decrypt the saved connection on another device. Do not paste a Shopify client secret here.'}</p>
+          <div className="mw-button-row"><button className="mw-button mw-button-primary" type="submit" disabled={Boolean(busy)}>{busy === 'save' ? 'Saving…' : 'Encrypt & save to Drive'}</button><button className="mw-button mw-button-secondary" type="button" onClick={loadConnection} disabled={Boolean(busy)}>Unlock saved connection</button><button className="mw-button mw-button-secondary" type="button" onClick={syncOrders} disabled={Boolean(busy)}>Sync 10 orders</button><button className="mw-button mw-button-ghost" type="button" onClick={clearTab}>Clear this tab</button></div>
         </form>
         <details className="mw-help"><summary>Where do I find the Admin API token?</summary><ol><li>Open your Shopify admin and create a custom app under <b>Apps and sales channels → Develop apps</b>.</li><li>Allow the order read permissions needed by ShipmentFlow, install the app, and copy its <b>Admin API access token</b>.</li><li>Paste the store domain and token above. Your token is never written to the repository or a central database.</li></ol></details>
         {connection && <p className="mw-success">Saved store: <strong>{connection.storeUrl}</strong>{connection.shopName ? ` · ${connection.shopName}` : ''}</p>}

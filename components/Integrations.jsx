@@ -36,12 +36,23 @@ async function apiRequest(path, body) {
   return data;
 }
 
+function DriveIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 3-5 9 4 7h10l4-7-5-9H8Z" /><path d="M3 12h18M8 3l4 9 4-9M8 19l4-7 4 7" /></svg>;
+}
+
+function ShopifyIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3M9 13h6" /></svg>;
+}
+
 export default function Integrations() {
   const [googleToken, setGoogleToken] = useState('');
   const [driveMessage, setDriveMessage] = useState('Not connected. Drive API calls happen directly from your browser.');
+  const [hasSavedConnection, setHasSavedConnection] = useState(false);
   const [storeUrl, setStoreUrl] = useState('');
   const [accessToken, setAccessToken] = useState('');
   const [passphrase, setPassphrase] = useState('');
+  const [showAccessToken, setShowAccessToken] = useState(false);
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [connection, setConnection] = useState(null);
   const [orders, setOrders] = useState([]);
   const [message, setMessage] = useState('');
@@ -52,6 +63,15 @@ export default function Integrations() {
   useEffect(() => {
     let active = true;
 
+    async function detectSavedConnection(token) {
+      try {
+        const saved = await readDriveJson(token);
+        if (active) setHasSavedConnection(Boolean(saved));
+      } catch {
+        // A missing or unreadable file should not hide the Drive connection state.
+      }
+    }
+
     async function restoreDrive() {
       const storedToken = readDriveSession();
       if (storedToken) {
@@ -59,6 +79,7 @@ export default function Integrations() {
           setGoogleToken(storedToken);
           setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
         }
+        await detectSavedConnection(storedToken);
         return;
       }
 
@@ -72,6 +93,7 @@ export default function Integrations() {
         setGoogleToken(data.token);
         saveDriveSession(data.token, data.expiresIn);
         setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
+        await detectSavedConnection(data.token);
       } catch {
         if (active) setDriveMessage('Drive authorization is needed. Use Connect Drive.');
       }
@@ -106,6 +128,12 @@ export default function Integrations() {
       saveDriveSession(session.token, session.expiresIn);
       setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
       setMessage('Google Drive connected. You can now save an encrypted Shopify connection.');
+      try {
+        const saved = await readDriveJson(session.token);
+        setHasSavedConnection(Boolean(saved));
+      } catch {
+        // The folder is connected even if an old connection file cannot be read.
+      }
     } catch (driveError) {
       setError(driveError.message || 'Could not connect Google Drive.');
     } finally { setBusy(''); }
@@ -123,6 +151,7 @@ export default function Integrations() {
       const encrypted = await encryptConnection({ storeUrl: hostname, accessToken: token }, passphrase);
       await saveDriveJson(googleToken, encrypted);
       unlocked.current = null;
+      setHasSavedConnection(true);
       setConnection({ storeUrl: hostname, shopName: test.shop?.name });
       setAccessToken(''); setPassphrase('');
       setMessage(`Encrypted connection saved to your Drive${test.shop?.name ? ` for ${test.shop.name}` : ''}.`);
@@ -141,6 +170,7 @@ export default function Integrations() {
     unlocked.current = { storeUrl: hostname, accessToken: decrypted.accessToken };
     setConnection({ storeUrl: hostname });
     setStoreUrl(hostname);
+    setHasSavedConnection(true);
     setPassphrase('');
     return unlocked.current;
   }
@@ -172,25 +202,45 @@ export default function Integrations() {
     setAccessToken(''); setPassphrase(''); setMessage('Cleared this tab. The encrypted Drive file was not deleted.');
   }
 
-  return <div className="sf-integrations">
-    <section className="sf-panel">
-      <div className="sf-panel-head"><div><h2>Google Drive</h2><p>Your app data stays in your own Drive folder.</p></div><button className="sf-button sf-button-secondary" type="button" onClick={connectDrive} disabled={Boolean(busy)}>{googleToken ? 'Reconnect Drive' : 'Connect Google Drive'}</button></div>
-      <p className="sf-muted">{driveMessage}</p>
+  return <div className="mw-settings-list">
+    <section className="mw-settings-section" aria-labelledby="drive-settings-title">
+      <div className="mw-settings-head">
+        <span className="mw-settings-icon"><DriveIcon /></span>
+        <div><h2 id="drive-settings-title">Google Drive</h2><p>Your app data stays in your own Drive folder.</p></div>
+        <span className={`mw-status-badge ${googleToken ? 'connected' : ''}`}>{googleToken ? 'Connected' : 'Not connected'}</span>
+      </div>
+      <div className="mw-settings-body">
+        <p className="mw-muted">{driveMessage}</p>
+        <div className="mw-button-row"><button className="mw-button mw-button-primary" type="button" onClick={connectDrive} disabled={Boolean(busy)}>{busy === 'drive' ? 'Connecting…' : googleToken ? 'Reconnect Drive' : 'Connect Google Drive'}</button></div>
+        <p className="mw-fine-print">Google sign-in also requests Drive access. Your Google password and OAuth client secret are never entered here.</p>
+      </div>
     </section>
-    <section className="sf-panel">
-      <h2>Shopify connection</h2>
-      <p className="sf-notice">Shopify Admin API calls use a zero-storage Vercel route. The app does not save or log your token; the Drive copy is encrypted with your passphrase.</p>
-      <form className="sf-form" onSubmit={saveConnection}>
-        <label>Shopify store<input required value={storeUrl} onChange={event => setStoreUrl(event.target.value)} placeholder="your-store.myshopify.com" autoComplete="off" /></label>
-        <label>Admin API access token<input required type="password" value={accessToken} onChange={event => setAccessToken(event.target.value)} autoComplete="off" placeholder="Paste your token" /></label>
-        <label>Security passphrase<input required type="password" minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="new-password" placeholder="At least 12 characters" /></label>
-        <p className="sf-muted">Remember this passphrase. It is required to decrypt the saved connection on another device.</p>
-        <div className="sf-button-row"><button className="sf-button" type="submit" disabled={Boolean(busy)}>{busy === 'save' ? 'Saving…' : 'Encrypt & save to Drive'}</button><button className="sf-button sf-button-secondary" type="button" onClick={loadConnection} disabled={Boolean(busy)}>Load saved connection</button><button className="sf-button sf-button-secondary" type="button" onClick={syncOrders} disabled={Boolean(busy)}>Sync 10 orders</button><button className="sf-button sf-button-ghost" type="button" onClick={clearTab}>Clear this tab</button></div>
-      </form>
-      {connection && <p className="sf-success">Saved store: <strong>{connection.storeUrl}</strong>{connection.shopName ? ` · ${connection.shopName}` : ''}</p>}
-      {message && <p className="sf-success" role="status">{message}</p>}
-      {error && <p className="sf-error" role="alert">{error}</p>}
-      {orders.length > 0 && <div className="sf-orders"><h3>Recent orders</h3><div className="sf-table-wrap"><table><thead><tr><th>Order</th><th>Created</th><th>Payment</th><th>Fulfillment</th><th>Total</th></tr></thead><tbody>{orders.map(order => <tr key={order.id}><td>{order.name || order.id}</td><td>{order.created_at ? new Date(order.created_at).toLocaleDateString() : '—'}</td><td>{order.financial_status || '—'}</td><td>{order.fulfillment_status || 'unfulfilled'}</td><td>{order.total_price} {order.currency}</td></tr>)}</tbody></table></div></div>}
+
+    <section className="mw-settings-section" aria-labelledby="shopify-settings-title">
+      <div className="mw-settings-head">
+        <span className="mw-settings-icon mw-settings-icon-shopify"><ShopifyIcon /></span>
+        <div><h2 id="shopify-settings-title">Shopify store</h2><p>Add your own store and Admin API access token.</p></div>
+        <span className={`mw-status-badge ${connection ? 'connected' : hasSavedConnection ? 'saved' : ''}`}>{connection ? 'Connected' : hasSavedConnection ? 'Saved in Drive' : 'Not connected'}</span>
+      </div>
+      <div className="mw-settings-body">
+        <p className="mw-muted">Connect using your own Shopify custom app. The token is tested before it is encrypted and saved to your Drive.</p>
+        <form className="mw-form" onSubmit={saveConnection}>
+          <label>Shopify store<input name="shopifyStore" required value={storeUrl} onChange={event => setStoreUrl(event.target.value)} placeholder="your-store.myshopify.com" autoComplete="off" /></label>
+          <label>Admin API access token
+            <div className="mw-password-field"><input name="shopifyToken" required type={showAccessToken ? 'text' : 'password'} value={accessToken} onChange={event => setAccessToken(event.target.value)} autoComplete="off" placeholder="Paste your Admin API access token" /><button className="mw-password-toggle" type="button" onClick={() => setShowAccessToken(value => !value)} aria-label={showAccessToken ? 'Hide Shopify token' : 'Show Shopify token'}>{showAccessToken ? 'Hide' : 'Show'}</button></div>
+          </label>
+          <label>Security passphrase
+            <div className="mw-password-field"><input name="connectionPassphrase" required type={showPassphrase ? 'text' : 'password'} minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="new-password" placeholder="At least 12 characters" /><button className="mw-password-toggle" type="button" onClick={() => setShowPassphrase(value => !value)} aria-label={showPassphrase ? 'Hide security passphrase' : 'Show security passphrase'}>{showPassphrase ? 'Hide' : 'Show'}</button></div>
+          </label>
+          <p className="mw-fine-print">Remember this passphrase. It is required to decrypt the saved connection on another device. Do not paste a Shopify client secret here.</p>
+          <div className="mw-button-row"><button className="mw-button mw-button-primary" type="submit" disabled={Boolean(busy)}>{busy === 'save' ? 'Saving…' : 'Encrypt & save to Drive'}</button><button className="mw-button mw-button-secondary" type="button" onClick={loadConnection} disabled={Boolean(busy)}>Load saved connection</button><button className="mw-button mw-button-secondary" type="button" onClick={syncOrders} disabled={Boolean(busy)}>Sync 10 orders</button><button className="mw-button mw-button-ghost" type="button" onClick={clearTab}>Clear this tab</button></div>
+        </form>
+        <details className="mw-help"><summary>Where do I find the Admin API token?</summary><ol><li>Open your Shopify admin and create a custom app under <b>Apps and sales channels → Develop apps</b>.</li><li>Allow the order read permissions needed by ShipmentFlow, install the app, and copy its <b>Admin API access token</b>.</li><li>Paste the store domain and token above. Your token is never written to the repository or a central database.</li></ol></details>
+        {connection && <p className="mw-success">Saved store: <strong>{connection.storeUrl}</strong>{connection.shopName ? ` · ${connection.shopName}` : ''}</p>}
+        {message && <p className="mw-success" role="status">{message}</p>}
+        {error && <p className="mw-error" role="alert">{error}</p>}
+        {orders.length > 0 && <div className="mw-orders"><h3>Recent orders</h3><div className="mw-table-wrap"><table><thead><tr><th>Order</th><th>Created</th><th>Payment</th><th>Fulfillment</th><th>Total</th></tr></thead><tbody>{orders.map(order => <tr key={order.id}><td>{order.name || order.id}</td><td>{order.created_at ? new Date(order.created_at).toLocaleDateString() : '—'}</td><td>{order.financial_status || '—'}</td><td>{order.fulfillment_status || 'unfulfilled'}</td><td>{order.total_price} {order.currency}</td></tr>)}</tbody></table></div></div>}
+      </div>
     </section>
   </div>;
 }

@@ -13,6 +13,10 @@ const GOOGLE_OAUTH_SCOPES = [
   'https://www.googleapis.com/auth/drive.file'
 ].join(' ');
 
+function GoogleIcon() {
+  return <svg className="mw-google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4Z" /><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.5-4.1H3.2v2.6A10 10 0 0 0 12 22Z" /><path fill="#FBBC05" d="M6.5 14a6 6 0 0 1 0-3.9V7.5H3.2a10 10 0 0 0 0 9.1L6.5 14Z" /><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5L18.7 4A10 10 0 0 0 3.2 7.5L6.5 10A5.9 5.9 0 0 1 12 6Z" /></svg>;
+}
+
 export default function AuthForm({ mode = 'login' }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -69,19 +73,20 @@ export default function AuthForm({ mode = 'login' }) {
   }
 
   return (
-    <div className="sf-auth-card">
-      {!supabase && <p className="sf-notice">Authentication setup is required. Add Supabase and Google environment variables in Vercel.</p>}
-      <form onSubmit={submit} className="sf-form">
-        {signup && <label>Full name<input value={name} onChange={event => setName(event.target.value)} autoComplete="name" /></label>}
-        <label>Email<input type="email" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
-        <label>Password<input type="password" required minLength={signup ? 8 : 1} value={password} onChange={event => setPassword(event.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} /></label>
-        {error && <p className="sf-error" role="alert">{error}</p>}
-        {message && <p className="sf-success" role="status">{message}</p>}
-        <button className="sf-button sf-button-full" disabled={loading || !supabase} type="submit">{loading ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
+    <div className="mw-auth-card">
+      {!supabase && <p className="mw-notice">Authentication setup is required. Add Supabase and Google environment variables in Vercel.</p>}
+      <form onSubmit={submit} className="mw-form">
+        {signup && <label>Full name<input name="name" value={name} onChange={event => setName(event.target.value)} autoComplete="name" /></label>}
+        <label>Email<input name="email" type="email" required value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
+        <label>Password<input name="password" type="password" required minLength={signup ? 8 : 1} value={password} onChange={event => setPassword(event.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} /></label>
+        {error && <p className="mw-error" role="alert">{error}</p>}
+        {message && <p className="mw-success" role="status">{message}</p>}
+        <button className="mw-button mw-button-primary mw-button-full" disabled={loading || !supabase} type="submit">{loading ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
       </form>
-      <div className="sf-divider"><span>or</span></div>
-      <button className="sf-button sf-button-secondary sf-button-full" onClick={googleLogin} disabled={loading || !supabase} type="button">Continue with Google</button>
-      <p className="sf-auth-switch">{signup ? 'Already have an account?' : 'New to ShipmentFlow?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
+      <div className="mw-divider"><span>or continue with</span></div>
+      <button className="mw-button mw-button-google mw-button-full" onClick={googleLogin} disabled={loading || !supabase} type="button"><GoogleIcon />Continue with Google</button>
+      <p className="mw-auth-switch">{signup ? 'Already have an account?' : 'New to ShipmentFlow?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
+      <p className="mw-auth-privacy">Google login also requests permission to connect your Drive.</p>
     </div>
   );
 }

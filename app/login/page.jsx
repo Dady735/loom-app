@@ -7,7 +7,7 @@ export default function LoginPage() {
       <div className="mw-auth-heading">
         <p className="mw-eyebrow">WELCOME BACK</p>
         <h2>Log in to your workspace</h2>
-        <p>Access your shipment operations and connected tools.</p>
+        <p>Email/password or Google. Your data stays in your Google Drive.</p>
       </div>
       <AuthForm mode="login" />
     </AuthShell>

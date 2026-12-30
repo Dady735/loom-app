@@ -3,6 +3,7 @@ import { apiError, requireApiUser } from '@/lib/api-auth';
 import { LEGACY_FILES, loadLegacyStore } from '@/lib/legacy-drive';
 import { LEGACY_FUNCTIONS, dispatchLegacy } from '@/lib/legacy-modules';
 import { decodeGoogleDriveHandoff, GOOGLE_DRIVE_HANDOFF_COOKIE } from '@/lib/google-drive-handoff';
+import { heldFeatureResponse } from '@/lib/feature-hold';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -74,6 +75,9 @@ function errorMessage(error) {
 }
 
 export async function POST(request) {
+  // Phase 1 hold: the legacy operations dashboard API is disabled.
+  const held = heldFeatureResponse('legacy-dashboard');
+  if (held) return held;
   const auth = await requireApiUser();
   if (auth.response) return auth.response;
 

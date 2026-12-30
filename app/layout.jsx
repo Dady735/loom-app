@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'ShipmentFlow — Shipment visibility, simplified',
-  description: 'ShipmentFlow SaaS for shipment tracking, Shopify connections, and delivery operations.'
+  title: 'ShipmentFlow — Login & your Google Drive',
+  description: 'ShipmentFlow Phase 1: sign up or log in with email or Google, and your data stays in your own Google Drive.'
 };
 
 export default function RootLayout({ children }) {

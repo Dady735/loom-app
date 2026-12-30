@@ -1,12 +1,24 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 
+// Phase 1 scope: only /login, /signup, /forgot-password, /reset-password and
+// the protected /dashboard (account + Google Drive) are served.
+// The legacy operations dashboard HTML and the demo are on hold and redirect
+// to /dashboard (which then sends logged-out visitors to /login).
 export async function middleware(request) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const pathname = request.nextUrl.pathname;
-  const isDashboard = pathname.startsWith('/dashboard') || pathname === '/legacy-dashboard.html';
+
+  if (pathname === '/legacy-dashboard.html') {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = '/dashboard';
+    dashboardUrl.search = '';
+    return NextResponse.redirect(dashboardUrl);
+  }
+
+  const isDashboard = pathname.startsWith('/dashboard');
   if (!url || !key) {
     if (!isDashboard) return response;
     const loginUrl = request.nextUrl.clone();

@@ -1,10 +1,14 @@
 import { apiError, requireApiUser } from '@/lib/api-auth';
 import { normalizeShopifyStore, shopifyAdminUrl } from '@/lib/shopify';
+import { heldFeatureResponse } from '@/lib/feature-hold';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  // Phase 1 hold: Shopify connection test returns in Phase 2.
+  const held = heldFeatureResponse('shopify-test');
+  if (held) return held;
   const auth = await requireApiUser();
   if (auth.response) return auth.response;
 

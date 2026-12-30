@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
 const features = [
-  ['01', 'Shipment tracking', 'Clear delivery visibility in one place.'],
-  ['02', 'Your Google Drive', 'Your app data stays in your own Drive.'],
-  ['03', 'Your Shopify store', 'Connect with your own secure API token.']
+  ['01', 'Email or Google login', 'Sign up with a password or continue with Google.'],
+  ['02', 'Your Google Drive', 'Your data is saved in your own Drive folder.'],
+  ['03', 'No central database', 'Phase 1 stores everything in your Drive only.']
 ];
 
 export default function AuthShell({ children }) {
@@ -30,7 +30,7 @@ export default function AuthShell({ children }) {
           </div>
           <div className="mw-auth-security">
             <span className="mw-security-check" aria-hidden="true">✓</span>
-            <div><b>Your data stays yours</b><span>Private connections. Encrypted Shopify credentials.</span></div>
+            <div><b>Your data stays yours</b><span>Saved in your Google Drive — not on our servers.</span></div>
           </div>
         </section>
         <section className="mw-auth-form-panel">{children}</section>

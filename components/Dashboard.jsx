@@ -1,3 +1,6 @@
+// HELD (Phase 2): legacy operations dashboard frame.
+// Not routed in Phase 1 — app/dashboard/page.jsx renders DriveWorkspace.
+// Kept intact so Phase 2 can re-enable it (see lib/features.js).
 'use client';
 
 import Link from 'next/link';

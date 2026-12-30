@@ -4,7 +4,9 @@
 
 A self-contained **Google Apps Script + HTML/CSS/JavaScript** project for Pakistan e-commerce operations. It connects **Shopify**, **PostEx**, and **Rocket Courier**, with scheduled automation and email alerts—without a separate Flask, React, or database server.
 
-> **Demo included:** Open `apps-script/Index.html` in a browser to explore the dashboard with clearly marked sample data. Live Shopify/PostEx/Rocket data requires your own Apps Script deployment and API credentials.
+The repository also includes a dependency-free **public SaaS MVP** at `index.html`: a responsive landing page with an interactive, fictional shipment-tracking demo, ready for static Vercel deployment.
+
+> **Public demo:** Open `index.html` for the SaaS landing page and browser tracking demo. **Apps Script dashboard:** open `apps-script/Index.html` for the full operations dashboard. Live Shopify/PostEx/Rocket data requires your own private Apps Script deployment and API credentials.
 
 ## Watch the project demo
 
@@ -113,6 +115,10 @@ The dashboard reads cached snapshots for quick loading. Scheduled jobs refresh t
 
 ```text
 .
+├── index.html                   # Public SaaS landing page + tracking demo
+├── styles.css                   # Responsive public/demo styling
+├── app.js                       # Fictional browser-only tracking demo
+├── vercel.json                  # Static Vercel configuration
 ├── apps-script/
 │   ├── appsscript.json          # Apps Script manifest and web-app settings
 │   ├── Code.gs                  # Shared config, auth, Drive storage, dashboard API
@@ -130,7 +136,24 @@ The dashboard reads cached snapshots for quick loading. Scheduled jobs refresh t
 └── README.md
 ```
 
-## Quick start
+## Public SaaS demo and Vercel deployment
+
+The root static site is a **public MVP only**. Its tracking results use fictional sample shipments `SF1001`, `SF1002`, and `SF1003`, all stored in `app.js` for demonstration. It does not expose live customer records, Drive data, API tokens, or server-side credentials.
+
+### Local preview
+
+Open `index.html` in a browser, or run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. No npm install or build step is required.
+
+### Deploy the public MVP on Vercel
+
+1. Create a [Vercel](https://vercel.com/) account and push this repository to GitHub.
+2. Import `Dady735/loom-app` into Vercel.
+3. Use the static-site defaults: framework **Other**, build command empty, output directory **`.`** (repository root).
+4. Deploy. The public page and tracking demo will be available on Vercel's generated HTTPS URL.
+
+> Vercel hosts only the public static files. Connect the full dashboard to courier and Shopify integrations separately through your private Apps Script web app; do not publish Script Properties, OAuth credentials, or customer JSON files.
+
+## Apps Script quick start
 
 ### Roman Urdu quick guide
 

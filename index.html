@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ShipmentFlow is a public SaaS MVP for shipment tracking, delay visibility, courier operations, and delivery reports.">
+  <meta name="theme-color" content="#0b1026">
+  <title>ShipmentFlow — Shipment visibility, simplified</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="ShipmentFlow home">
+      <span class="brand-mark">S</span>
+      <span>ShipmentFlow</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#demo">Live demo</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <a class="button button-small" href="#demo">Try the demo <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> Shipment operations, simplified</p>
+        <h1>Know where every <span>shipment</span> is.</h1>
+        <p class="hero-lead">One calm workspace for tracking, delay alerts, courier synchronization, and delivery reports—built for teams that move fast.</p>
+        <div class="hero-actions">
+          <a class="button" href="#demo">Explore the live demo <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#features">See what it does <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="hero-note">Public MVP · fictional demo data · no credit card</p>
+      </div>
+
+      <div class="hero-panel" aria-label="ShipmentFlow dashboard preview">
+        <div class="panel-top">
+          <div>
+            <p class="panel-kicker">OPERATIONS OVERVIEW</p>
+            <h2>Good morning, team</h2>
+          </div>
+          <span class="demo-pill">DEMO</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><span>Active shipments</span><strong>24</strong><small>+8 this week</small></div>
+          <div class="metric"><span>Needs attention</span><strong class="warning-text">03</strong><small>Delay alerts</small></div>
+          <div class="metric"><span>Delivered</span><strong class="success-text">18</strong><small>This week</small></div>
+        </div>
+        <div class="route-card">
+          <div class="route-head"><span>SF1001</span><span class="badge badge-success">Out for delivery</span></div>
+          <div class="route-line"><span class="route-node complete"></span><span class="route-progress"></span><span class="route-node active"></span><span class="route-node"></span></div>
+          <div class="route-labels"><span>Booked</span><span>In transit</span><span>Delivered</span></div>
+          <p>Karachi hub · ETA today, 4–6 PM</p>
+        </div>
+        <div class="panel-list">
+          <div><span class="list-icon">↻</span><span><b>PostEx sync</b><small>Statuses up to date</small></span><span class="list-check">✓</span></div>
+          <div><span class="list-icon">◷</span><span><b>Delay radar</b><small>2 shipments need review</small></span><span class="list-alert">2</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="integration-strip" aria-label="Supported integrations">
+      <span>Works with your workflow</span>
+      <div><b>Shopify</b><b>PostEx</b><b>Rocket Courier</b><b>Google Apps Script</b></div>
+    </section>
+
+    <section class="section demo-section" id="demo">
+      <div class="section-heading">
+        <p class="eyebrow">Interactive demo</p>
+        <h2>Track a shipment in seconds.</h2>
+        <p>Try a sample tracking number. No account, API key, or customer data required.</p>
+      </div>
+      <div class="demo-shell">
+        <form class="tracking-form" id="tracking-form">
+          <label for="tracking-input">Tracking number</label>
+          <div class="input-row">
+            <input id="tracking-input" name="tracking" type="text" value="SF1001" placeholder="Try SF1001" autocomplete="off" spellcheck="false">
+            <button class="button" type="submit">Track shipment <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="sample-row">
+            <span>Sample IDs:</span>
+            <button type="button" data-tracking="SF1001">SF1001</button>
+            <button type="button" data-tracking="SF1002">SF1002</button>
+            <button type="button" data-tracking="SF1003">SF1003</button>
+          </div>
+          <p class="form-hint">This public demo runs entirely in your browser.</p>
+        </form>
+        <div class="tracking-result" id="tracking-result" aria-live="polite"></div>
+      </div>
+      <p class="demo-disclaimer"><strong>Demo notice:</strong> SF1001, SF1002, and SF1003 are fictional shipments. Connect a private Apps Script backend for live courier data.</p>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-heading section-heading-split">
+        <div><p class="eyebrow">Everything in one place</p><h2>Less chasing. More clarity.</h2></div>
+        <p>From the first label to the final delivery scan, ShipmentFlow keeps your team on the same page.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-icon">⌕</span><h3>Shipment tracking</h3><p>Search orders and tracking IDs with a clear, readable delivery timeline.</p></article>
+        <article class="feature-card"><span class="feature-icon">◷</span><h3>Delay visibility</h3><p>Region-aware thresholds help your team spot stalled shipments earlier.</p></article>
+        <article class="feature-card"><span class="feature-icon">↻</span><h3>Courier sync</h3><p>Map PostEx and Rocket statuses into your Shopify fulfillment workflow.</p></article>
+        <article class="feature-card"><span class="feature-icon">!</span><h3>Failed-delivery alerts</h3><p>Monitor returns and send timely email reminders when action is needed.</p></article>
+        <article class="feature-card"><span class="feature-icon">▤</span><h3>Reports that travel</h3><p>Export CSV and PDF reports for operations reviews and customer follow-up.</p></article>
+        <article class="feature-card"><span class="feature-icon">✓</span><h3>Reviewed overrides</h3><p>Add a second step before manual status changes, with staff allowlisting.</p></article>
+      </div>
+    </section>
+
+    <section class="section how-section" id="how">
+      <div class="section-heading"><p class="eyebrow">Simple by design</p><h2>From order to insight in three steps.</h2></div>
+      <div class="steps-grid">
+        <article><span class="step-number">01</span><h3>Connect</h3><p>Add your Shopify, PostEx, and Rocket credentials in a private Apps Script project.</p></article>
+        <article><span class="step-number">02</span><h3>Automate</h3><p>Run hourly synchronization and configurable alerts without daily manual checks.</p></article>
+        <article><span class="step-number">03</span><h3>Act</h3><p>Review delays, failed deliveries, and reports from one focused dashboard.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="section-heading section-heading-split">
+        <div><p class="eyebrow">Illustrative plans</p><h2>Start small. Scale when ready.</h2></div>
+        <p>This public MVP showcases the product experience. Pricing is illustrative, not an active checkout.</p>
+      </div>
+      <div class="pricing-grid">
+        <article class="price-card"><p class="plan-name">Starter</p><p class="price">$0<span>/month</span></p><p>For trying the workflow with a small order volume.</p><ul><li>Demo tracking</li><li>Basic reports</li><li>Community support</li></ul><a class="button button-secondary" href="#demo">Try the demo</a></article>
+        <article class="price-card featured"><span class="popular">MOST POPULAR</span><p class="plan-name">Operations</p><p class="price">$29<span>/month</span></p><p>For growing teams that need proactive monitoring.</p><ul><li>Live courier sync</li><li>Delay and failure alerts</li><li>CSV and PDF exports</li></ul><a class="button" href="#demo">Explore Operations</a></article>
+        <article class="price-card"><p class="plan-name">Business</p><p class="price">Let’s talk</p><p>For teams with custom rules and larger order volumes.</p><ul><li>Custom city limits</li><li>Staff permissions</li><li>Priority onboarding</li></ul><a class="button button-secondary" href="#demo">See the workflow</a></article>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="section-heading"><p class="eyebrow">Questions, answered</p><h2>Before you try it.</h2></div>
+      <div class="faq-list">
+        <details><summary>Is this a live courier tracking service?</summary><p>No. The public page is an interactive MVP demo with fictional shipments. Live tracking requires your own secured Apps Script backend and API credentials.</p></details>
+        <details><summary>Can I use ShipmentFlow with Shopify?</summary><p>Yes. The included Apps Script project is designed around Shopify orders and fulfillments, with PostEx and Rocket Courier lookups.</p></details>
+        <details><summary>Are customer records included in this repository?</summary><p>No. Demo data is fictional, and credentials belong in Apps Script Script Properties—not in public website files.</p></details>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div><p class="eyebrow">Ready when you are</p><h2>Make every shipment easier to follow.</h2><p>Explore the public demo, then connect your own private backend.</p></div>
+      <a class="button button-light" href="#demo">Try ShipmentFlow <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="#top"><span class="brand-mark">S</span><span>ShipmentFlow</span></a>
+    <p>Shipment visibility for modern operations teams.</p>
+    <div><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+    <small>© <span id="year"></span> ShipmentFlow · Public demo with fictional data</small>
+  </footer>
+</body>
+</html>

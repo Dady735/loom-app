@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#120B2A">
-<meta name="description" content="Mettwear Dashboard — Complaint Tracker, Delivery Status Sync, Delay Tracker, Failed Deliveries aur Logistics Search. Ek jagah saare operations.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23F40BE9'/><stop offset='1' stop-color='%239718A0'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><text x='32' y='45' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='white' text-anchor='middle'>M</text></svg>">
+<meta name="description" content="ShipmentFlow Dashboard — Complaint Tracker, Delivery Status Sync, Delay Tracker, Failed Deliveries aur Logistics Search. Ek jagah saare operations.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23F40BE9'/><stop offset='1' stop-color='%239718A0'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><text x='32' y='45' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<title>Mettwear Dashboard</title>
+<title>ShipmentFlow Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -703,7 +703,7 @@ input[type=range].logo-zoom{width:100%;accent-color:var(--accent)}
 <div class="board">
   <!-- ======= ICON RAIL (like the reference) ======= -->
   <aside class="rail" aria-label="Main navigation">
-    <div class="rail-logo" title="Mettwear" id="railTopLogo"><span class="brand-fallback">M</span><img class="brand-logo-img" alt="Mettwear logo"></div>
+    <div class="rail-logo" title="ShipmentFlow" id="railTopLogo"><span class="brand-fallback">S</span><img class="brand-logo-img" alt="ShipmentFlow logo"></div>
     <button class="rail-btn active" data-page="complaints" aria-label="Complaint Tracker">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span class="rail-badge" id="badgeComp" style="display:none">0</span><span class="rail-tip">Complaint Tracker</span>
@@ -739,7 +739,7 @@ input[type=range].logo-zoom{width:100%;accent-color:var(--accent)}
       <button type="button" class="flower-dot theme-dot" data-settheme="red" title="Crimson Red" aria-label="Crimson Red theme" style="--i:5;--tx:18px;--ty:58px;background:linear-gradient(135deg,#FF2E3E,#A30D1D)"></button>
       <button type="button" class="theme-gear" id="themeGearBtn" title="Theme settings — colors update karo" aria-label="Theme color settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M2 12h3M19 12h3M4.9 19.1l2.2 2.2M16.9 7.1l2.2 2.2"/></svg></button>
     </div>
-    <button type="button" class="rail-avatar" id="railAvatarBtn" title="Logo upload / remove karne ke liye click karo" aria-haspopup="menu"><span class="brand-fallback">MW</span><img class="brand-logo-img" alt="Logo"></button>
+    <button type="button" class="rail-avatar" id="railAvatarBtn" title="Logo upload / remove karne ke liye click karo" aria-haspopup="menu"><span class="brand-fallback">SF</span><img class="brand-logo-img" alt="Logo"></button>
   </aside>
 
   <!-- ======= MAIN ======= -->
@@ -1222,7 +1222,7 @@ input[type=range].logo-zoom{width:100%;accent-color:var(--accent)}
 </div></div>
 <div class="toast" id="toast" role="status"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span id="toastMsg">Done</span></div>
 <script>
-/* METTWEAR DASHBOARD v3 — fresh frontend, original backend contracts.
+/* SHIPMENTFLOW DASHBOARD v3 — fresh frontend, original backend contracts.
    Backend = Code.gs / DeliveryStatusSync.gs / LogisticsSearch.gs /
    DelayTracker.gs / FailedDeliveries.gs / AutoRefresh.gs.
    Outside Apps Script, demo mode (sample data) runs automatically. */
@@ -1622,7 +1622,7 @@ function openLogoAdjust(){
 }
 function removeLogo(){
   localStorage.removeItem('mw_logo'); localStorage.removeItem('mw_logo_fit'); localStorage.removeItem('mw_logo_zoom');
-  logoTempUrl = ''; applyLogos(); toast('Logo remove ho gaya — default M / MW wapis aa gaya');
+  logoTempUrl = ''; applyLogos(); toast('Logo remove ho gaya — default S / SF wapis aa gaya');
   callServer('removeDashboardLogo').catch(() => {});
 }
 function toggleLogoMenu(force){
@@ -1869,7 +1869,7 @@ async function compExport(type, mode){
   }
   const ds = d.toISOString().split('T')[0];
   const dd = d.toLocaleDateString('en-GB', {day:'2-digit', month:'long', year:'numeric'});
-  const fn = 'Mettwear_Report_' + ds;
+  const fn = 'ShipmentFlow_Report_' + ds;
   const data = compView;
   if (!data.length) { toast('No data to export', true); return; }
   closeExportMenus();
@@ -1885,7 +1885,7 @@ async function compExport(type, mode){
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF('l','mm','a4');
     doc.setFont('helvetica','bold'); doc.setFontSize(18);
-    doc.text('Mettwear Operations Report', 14, 18);
+    doc.text('ShipmentFlow Operations Report', 14, 18);
     doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(100);
     doc.text(dd + '  |  Total: ' + data.length, 14, 24);
     doc.autoTable({
@@ -2309,8 +2309,8 @@ dtDrop.addEventListener('click', () => $('#dtFile').click());
 dtDrop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#dtFile').click(); } });
 /* Sync to Shopify button removed (Delay page) — Settings button added for Delay PDF */
 /* ---- Delay PDF settings (file name + logo) ---- */
-const DT_PDF_DEFAULT_NAME = 'ROCKET_X_METTWEAR_DELAYED_ORDERS_REPORT';
-const DT_PDF_DEFAULT_LOGO = 'https://cdn.shopify.com/s/files/1/0775/0008/8631/files/logo_sample_png_36b4769d-233c-47ab-b8b7-666fb8e6863d.png?v=1787226656';
+const DT_PDF_DEFAULT_NAME = 'SHIPMENTFLOW_DELAYED_ORDERS_REPORT';
+const DT_PDF_DEFAULT_LOGO = 'data:image/png;base64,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';
 let dtPdfLogoTemp = null;
 function dtPdfNameClean(v){ return (v || '').trim().replace(/[\\\/:*?"<>|]/g, ''); }
 function dtPdfFinalName(){
@@ -2323,7 +2323,7 @@ function paintDtPdfLogoStatus(){
   const st = $('#dtPdfLogoStatus'), prev = $('#dtPdfLogoPrev'), on = $('#dtPdfLogoOn');
   const custom = dtPdfLogoTemp === null ? (localStorage.getItem('mw_dt_pdf_logo') || '') : dtPdfLogoTemp;
   if (prev) prev.src = custom || DT_PDF_DEFAULT_LOGO;
-  if (st) st.textContent = !(on && on.checked) ? 'Logo band hai — PDF mein koi logo nahi ayega' : custom ? 'Custom logo set hai — PDF mein yehi aayega' : 'Default logo (Shopify) set hai';
+  if (st) st.textContent = !(on && on.checked) ? 'Logo band hai — PDF mein koi logo nahi ayega' : custom ? 'Custom logo set hai — PDF mein yehi aayega' : 'Default ShipmentFlow logo set hai';
   const rm = $('#dtPdfLogoRemoveBtn'); if (rm) rm.disabled = !custom;
 }
 function openDtPdfSettings(){
@@ -2405,7 +2405,7 @@ $('#btnDtPdf').addEventListener('click', async () => {
     if (pdfLogoOn && pdfCustomLogo) { logoData = pdfCustomLogo; logoFmt = /jpeg|jpg/i.test(pdfCustomLogo.slice(0, 64)) ? 'JPEG' : 'PNG'; }
     else if (pdfLogoOn) {
       try {
-        const resp = await fetch('https://cdn.shopify.com/s/files/1/0775/0008/8631/files/logo_sample_png_36b4769d-233c-47ab-b8b7-666fb8e6863d.png?v=1787226656', {mode:'cors'});
+        const resp = await fetch(DT_PDF_DEFAULT_LOGO);
         if (resp.ok) {
           const blob = await resp.blob();
           logoData = await new Promise((resolve, reject) => {
@@ -2418,7 +2418,7 @@ $('#btnDtPdf').addEventListener('click', async () => {
       } catch(e){}
     }
     doc.setFontSize(18); doc.setTextColor(0,0,0);
-    doc.text('Rocket X Mettwear Delayed Orders Report', 15, 15);
+    doc.text('ShipmentFlow Delayed Orders Report', 15, 15);
     doc.setFontSize(10); doc.setTextColor(100,100,100);
     doc.text('Generated on: ' + now.toLocaleString(), 15, 22);
     if (logoData) {
@@ -2924,7 +2924,7 @@ function switchPage(id){
   $$('.rail-btn[data-page]').forEach(n => n.classList.toggle('active', n.dataset.page === id));
   $('#pageTitle').textContent = PAGE_TITLES[id][0];
   $('#pageEyebrow').textContent = PAGE_TITLES[id][1];
-  document.title = 'Mettwear · ' + PAGE_TITLES[id][1];
+  document.title = 'ShipmentFlow · ' + PAGE_TITLES[id][1];
   $('#contentScroll').scrollTop = 0;
   try {
     localStorage.setItem('dashboardCurrentTab', id);

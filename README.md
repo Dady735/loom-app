@@ -1,4 +1,4 @@
-# Mettwear Logistics Control Center
+# ShipmentFlow Logistics Control Center
 
 **One calm dashboard for delayed orders, courier synchronization, failed deliveries, and shipment search.**
 
@@ -8,7 +8,7 @@ A self-contained **Google Apps Script + HTML/CSS/JavaScript** project for Pakist
 
 ## Watch the project demo
 
-[![Mettwear dashboard product demo](docs/demo-poster.png)](docs/demo.mp4)
+[![ShipmentFlow dashboard product demo](docs/demo-poster.png)](docs/demo.mp4)
 
 **[▶ Play the captioned demo video](docs/demo.mp4)** · [Open the browser demo](apps-script/Index.html)
 
@@ -20,7 +20,7 @@ The included video is a short, captioned 720p product overview with no audio. It
 
 | Area | Details |
 |---|---|
-| Product | Mettwear logistics and complaint operations dashboard |
+| Product | ShipmentFlow logistics and complaint operations dashboard |
 | Platform | Google Apps Script V8 web app |
 | Frontend | Responsive HTML, CSS, and vanilla JavaScript |
 | Backend | Apps Script server functions called with `google.script.run` |

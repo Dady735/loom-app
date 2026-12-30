@@ -649,7 +649,7 @@ function doGet() {
   return HtmlService
     .createTemplateFromFile("Index")
     .evaluate()
-    .setTitle("Mettwear Dashboard")
+    .setTitle("ShipmentFlow Dashboard")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
@@ -685,7 +685,7 @@ function setDashboardLogo(dataUrl, fit, zoom) {
 }
 
 /**
- * Server par save kiya hua logo hata deta hai (default M / MW wapis).
+ * Server par save kiya hua logo hata deta hai (default S / SF wapis).
  */
 function removeDashboardLogo() {
   writeJsonDrive_('dashboard_logo.json', {});

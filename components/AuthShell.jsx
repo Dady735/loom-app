@@ -16,9 +16,9 @@ export default function AuthShell({ children }) {
             <span>ShipmentFlow</span>
           </Link>
           <div className="mw-auth-brand-copy">
-            <p className="mw-eyebrow">LOGISTICS CONTROL CENTER</p>
-            <h1>Every shipment.<br /><span>One clear view.</span></h1>
-            <p>Your orders, delivery updates, and workspace — together without the everyday chase.</p>
+            <p className="mw-eyebrow">SHIPMENTFLOW — PHASE 1</p>
+            <h1>Your account.<br /><span>Your Drive.</span></h1>
+            <p>Log in with email or Google, connect your Drive, and your data stays in your own folder.</p>
           </div>
           <div className="mw-auth-feature-list">
             {features.map(([number, title, description]) => (

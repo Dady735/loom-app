@@ -744,3 +744,20 @@ h1, h2, h3, p { margin-top: 0; }
   .p1-card-head { flex-wrap: wrap; }
   .p1-card-head .mw-status-badge { margin-left: 0; }
 }
+
+/* Phase 1.5 — Shopify settings section */
+.p1-settings-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.p1-field-hint { color: var(--mw-faint); font-size: 11px; line-height: 1.55; }
+.p1-link-button {
+  padding: 0;
+  color: #e879e4;
+  background: none;
+  border: 0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.p1-link-button:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .p1-settings-fields { grid-template-columns: 1fr; }
+}

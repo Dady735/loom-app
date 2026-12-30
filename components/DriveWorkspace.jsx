@@ -18,6 +18,7 @@ import {
 import { clearDriveHandoff, clearDriveSession, readDriveSession, saveDriveSession } from '@/lib/drive-session';
 import { clearUnlockedConnection } from '@/lib/browser-connection';
 import { DRIVE_FOLDER_NAME, HELD_FEATURES, WORKSPACE_FILE_NAME } from '@/lib/features';
+import ShopifySettings from '@/components/ShopifySettings';
 
 let googleLoader;
 

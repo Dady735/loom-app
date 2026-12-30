@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ensureDriveFolder, readDriveJson, saveDriveJson } from '@/lib/drive';
 import { decryptConnection, encryptConnection } from '@/lib/crypto';
 import { normalizeShopifyStore } from '@/lib/shopify';
@@ -45,6 +46,7 @@ function ShopifyIcon() {
 }
 
 export default function Integrations() {
+  const router = useRouter();
   const [googleToken, setGoogleToken] = useState('');
   const [driveMessage, setDriveMessage] = useState('Not connected. Drive API calls happen directly from your browser.');
   const [hasSavedConnection, setHasSavedConnection] = useState(false);
@@ -131,6 +133,10 @@ export default function Integrations() {
       try {
         const saved = await readDriveJson(session.token);
         setHasSavedConnection(Boolean(saved));
+        if (saved) {
+          router.push('/dashboard');
+          router.refresh();
+        }
       } catch {
         // The folder is connected even if an old connection file cannot be read.
       }
@@ -156,6 +162,8 @@ export default function Integrations() {
       setConnection({ storeUrl: hostname, shopName: test.shop?.name });
       setAccessToken(''); setPassphrase('');
       setMessage(`Encrypted connection saved to your Drive${test.shop?.name ? ` for ${test.shop.name}` : ''}.`);
+      router.push('/dashboard');
+      router.refresh();
     } catch (saveError) {
       setError(saveError.message || 'Could not save the Shopify connection.');
     } finally { setBusy(''); }
@@ -181,6 +189,8 @@ export default function Integrations() {
     try {
       await unlockSaved();
       setMessage('Connection unlocked for this tab. You can sync orders now.');
+      router.push('/dashboard');
+      router.refresh();
     } catch (loadError) {
       setError(loadError?.message || 'Could not unlock the saved connection. Check the passphrase and try again.');
     } finally { setBusy(''); }

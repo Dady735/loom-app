@@ -1,11 +1,42 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ensureDriveFolder, readDriveJson, saveDriveJson } from '@/lib/drive';
 import { decryptConnection, encryptConnection } from '@/lib/crypto';
 import { normalizeShopifyStore } from '@/lib/shopify';
 
 let googleLoader;
+
+const DRIVE_TOKEN_KEY = 'shipmentflow.drive.accessToken';
+const DRIVE_EXPIRY_KEY = 'shipmentflow.drive.expiresAt';
+
+function saveDriveSession(token, expiresIn) {
+  if (typeof window === 'undefined') return;
+  try {
+    const lifetime = Math.max(60, Number(expiresIn) || 3600);
+    window.sessionStorage.setItem(DRIVE_TOKEN_KEY, token);
+    window.sessionStorage.setItem(DRIVE_EXPIRY_KEY, String(Date.now() + (lifetime - 60) * 1000));
+  } catch {
+    // The in-memory connection still works if browser storage is unavailable.
+  }
+}
+
+function readDriveSession() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const token = window.sessionStorage.getItem(DRIVE_TOKEN_KEY);
+    const expiresAt = Number(window.sessionStorage.getItem(DRIVE_EXPIRY_KEY));
+    if (!token || !expiresAt || expiresAt <= Date.now()) {
+      window.sessionStorage.removeItem(DRIVE_TOKEN_KEY);
+      window.sessionStorage.removeItem(DRIVE_EXPIRY_KEY);
+      return null;
+    }
+    return token;
+  } catch {
+    return null;
+  }
+}
+
 function loadGoogleIdentity() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
   if (!googleLoader) {
@@ -47,22 +78,37 @@ export default function Integrations() {
   const [busy, setBusy] = useState('');
   const unlocked = useRef(null);
 
+  useEffect(() => {
+    const storedToken = readDriveSession();
+    if (storedToken) {
+      setGoogleToken(storedToken);
+      setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
+    }
+  }, []);
+
   async function connectDrive() {
     setBusy('drive'); setError(''); setMessage('');
     try {
       if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) throw new Error('Google Drive client ID is not configured in Vercel.');
       await loadGoogleIdentity();
-      const token = await new Promise((resolve, reject) => {
+      const session = await new Promise((resolve, reject) => {
         const client = window.google.accounts.oauth2.initTokenClient({
           client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
           scope: 'https://www.googleapis.com/auth/drive.file',
-          callback: response => response.error ? reject(new Error('Google Drive authorization was cancelled.')) : resolve(response.access_token),
+          callback: response => {
+            if (response.error || !response.access_token) {
+              reject(new Error('Google Drive authorization was cancelled.'));
+              return;
+            }
+            resolve({ token: response.access_token, expiresIn: response.expires_in });
+          },
           error_callback: () => reject(new Error('Google Drive authorization failed.'))
         });
         client.requestAccessToken();
       });
-      setGoogleToken(token);
-      await ensureDriveFolder(token);
+      await ensureDriveFolder(session.token);
+      setGoogleToken(session.token);
+      saveDriveSession(session.token, session.expiresIn);
       setDriveMessage('Connected. Your private ShipmentFlow Drive folder is ready.');
       setMessage('Google Drive connected. You can now save an encrypted Shopify connection.');
     } catch (driveError) {

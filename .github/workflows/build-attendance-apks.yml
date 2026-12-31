@@ -136,6 +136,8 @@ jobs:
           tail -n 40 build.log 2>/dev/null || true
           grep -aiE "FAILURE|error:|^e: |exception|killed|out of memory|Unresolved" build.log 2>/dev/null \
             | tail -n 18 | tr -d '\r' | sed -E 's/^/::error::/' || true
+          tail -n 8 build.log 2>/dev/null | tr -d '\r' | sed -E 's/^/::error::/' || true
+          tail -n 8 build.log 2>/dev/null | tr -d '\r' | sed -E 's/^/::error::/' || true
 
       - name: Bundle Employee APK into Admin app
         run: |
@@ -187,32 +189,18 @@ jobs:
 
       - name: Publish build log (diagnostics)
         if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           LOG=attendance-system/apps/employee_app/build.log
           [ -f "$LOG" ] || LOG=attendance-system/apps/admin_app/build.log
           [ -f "$LOG" ] || exit 0
-          # Keep the payload small enough for the contents API.
-          tail -c 180000 "$LOG" > /tmp/build.log
-          base64 -w0 /tmp/build.log > /tmp/build.log.b64
-          API="repos/${{ github.repository }}/contents/ci-logs/build.log"
-          SHA=$(gh api "$API?ref=ci-logs" --jq .sha 2>/dev/null || echo "")
-          if [ -z "$SHA" ]; then
-            PARENT=$(gh api "repos/${{ github.repository }}/git/ref/heads/${{ github.ref_name }}" --jq .object.sha)
-            gh api -X POST "repos/${{ github.repository }}/git/refs" \
-              -f ref="refs/heads/ci-logs" -f sha="$PARENT" >/dev/null 2>&1 || true
-            SHA=""
-          fi
-          if [ -n "$SHA" ]; then
-            gh api -X PUT "$API" -f message="ci: build log ${{ github.run_id }}" \
-              -f content="$(cat /tmp/build.log.b64)" -f sha="$SHA" -f branch="ci-logs" >/dev/null
-          else
-            gh api -X PUT "$API" -f message="ci: build log ${{ github.run_id }}" \
-              -f content="$(cat /tmp/build.log.b64)" -f branch="ci-logs" >/dev/null
-          fi
-          echo "build log published to ci-logs"
+          mkdir -p attendance-system/ci-logs
+          tail -c 150000 "$LOG" > attendance-system/ci-logs/last-build.log
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f attendance-system/ci-logs/last-build.log
+          git commit -m "ci: build log for run ${{ github.run_id }} [skip ci]" || exit 0
+          git push origin HEAD:refs/heads/${{ github.ref_name }}
 
       - name: Collect APKs
         run: |

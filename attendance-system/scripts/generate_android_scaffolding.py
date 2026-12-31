@@ -133,6 +133,9 @@ distributionUrl=https\\://services.gradle.org/distributions/gradle-8.9-all.zip
 """
 
 APP_BUILD_GRADLE_TEMPLATE = """\
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -254,15 +257,16 @@ class MainActivity : FlutterActivity()
 STYLES_XML = """\
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="LaunchTheme" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@android:color/white</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-        <item name="windowSplashScreenAnimationDuration">350</item>
-        <item name="postSplashScreenTheme">@style/NormalTheme</item>
-    </style>
-    <!-- Wrap the launch theme in this based on the current theme -->
-    <style name="NormalTheme" parent="Theme.Light.NoTitleBar">
+    <!-- Theme applied to the Android window while the process is starting
+         (light mode). Standard Flutter template themes: no extra dependency
+         (androidx core-splashscreen) is required, so resource linking cannot
+         fail on missing Theme.SplashScreen / postSplashScreenTheme attrs. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <!-- Theme applied once Flutter draws its first frame. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
     </style>
 </resources>
 """
@@ -270,8 +274,11 @@ STYLES_XML = """\
 STYLES_NIGHT_XML = """\
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="NormalTheme" parent="Theme.Black.NoTitleBar">
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
     </style>
 </resources>
 """

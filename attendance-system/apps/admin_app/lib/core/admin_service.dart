@@ -60,12 +60,13 @@ class AdminService {
     var query = client
         .from('employees')
         .select()
-        .eq('organization_id', organizationId)
-        .order('full_name', ascending: true);
+        .eq('organization_id', organizationId);
     if (onlyActive) {
       query = query.eq('employment_status', 'active');
     }
-    final rows = await query;
+    // order() must be the last builder call: it returns a transform builder
+    // that no longer supports eq().
+    final rows = await query.order('full_name', ascending: true);
     return rows.map((r) => EmployeeRecord.fromMap(r)).toList();
   }
 
@@ -205,13 +206,13 @@ class AdminService {
     // must NOT disturb the admin's own session on the primary client.
     // Requires "Confirm email" to be disabled in Supabase Auth settings
     // (synthetic employee emails have no inbox) — see docs.
+    // A plain SupabaseClient keeps its auth state in memory only (no
+    // persisted session, no token refresh), which is exactly what a
+    // throwaway sign-up client needs — it must never touch the admin's
+    // stored session.
     final secondary = SupabaseClient(
       appConfig.supabaseUrl,
       appConfig.supabaseAnonKey,
-      authOptions: AuthClientOptions(
-        persistSession: false,
-        autoRefreshToken: false,
-      ),
     );
     try {
       final response = await secondary.auth.signUp(
@@ -368,12 +369,12 @@ class AdminService {
         .select()
         .eq('organization_id', organizationId)
         .gte('attendance_date', dateKey(from))
-        .lte('attendance_date', dateKey(to))
-        .order('attendance_date', ascending: false);
+        .lte('attendance_date', dateKey(to));
     if (employeeId != null) {
       query = query.eq('employee_id', employeeId);
     }
-    final rows = await query.limit(2000);
+    final rows =
+        await query.order('attendance_date', ascending: false).limit(2000);
     return rows.map((r) => AttendanceRecord.fromMap(r)).toList();
   }
 

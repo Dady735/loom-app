@@ -122,7 +122,9 @@ jobs:
             # Re-run the same Gradle task directly so the real failure is in
             # the log (this step still fails afterwards).
             echo "=== flutter build failed ($code); retrying via Gradle directly ===" | tee -a build.log
-            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../../build.log) || true
+            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../build.log) || true
+            echo "=== apk files produced ===" | tee -a build.log
+            find build -name '*.apk' 2>/dev/null | tee -a build.log || true
             exit $code
           fi
 
@@ -172,7 +174,9 @@ jobs:
             # Re-run the same Gradle task directly so the real failure is in
             # the log (this step still fails afterwards).
             echo "=== flutter build failed ($code); retrying via Gradle directly ===" | tee -a build.log
-            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../../build.log) || true
+            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../build.log) || true
+            echo "=== apk files produced ===" | tee -a build.log
+            find build -name '*.apk' 2>/dev/null | tee -a build.log || true
             exit $code
           fi
 

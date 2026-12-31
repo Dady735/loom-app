@@ -117,8 +117,10 @@ jobs:
         if: failure()
         working-directory: attendance-system/apps/employee_app
         run: |
-          grep -iE "error|failed|exception|unresolved" build.log 2>/dev/null \
-            | head -n 25 | sed -E 's/^/::error::/' || true
+          echo "---- build.log tail ----"
+          tail -n 60 build.log 2>/dev/null || true
+          tail -n 20 build.log 2>/dev/null \
+            | tr -d '\r' | sed -E 's/^/::error::/' || true
 
       - name: Bundle Employee APK into Admin app
         run: |
@@ -150,8 +152,10 @@ jobs:
         if: failure()
         working-directory: attendance-system/apps/admin_app
         run: |
-          grep -iE "error|failed|exception|unresolved" build.log 2>/dev/null \
-            | head -n 25 | sed -E 's/^/::error::/' || true
+          echo "---- build.log tail ----"
+          tail -n 60 build.log 2>/dev/null || true
+          tail -n 20 build.log 2>/dev/null \
+            | tr -d '\r' | sed -E 's/^/::error::/' || true
 
       - name: Collect APKs
         run: |

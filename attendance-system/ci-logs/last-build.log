@@ -1,4 +1,6 @@
 Running Gradle task 'assembleRelease'...                        
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 Checking the license for package NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/licenses
 License for package NDK (Side by side) 27.0.12077973 accepted.
 Preparing "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973".
@@ -6,8 +8,8 @@ Preparing "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973".
 Installing NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/ndk/27.0.12077973
 "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" complete.
 "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" finished.
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 4896 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 1040 bytes (99.6% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 4896 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
 License for package CMake 3.22.1 accepted.
 Preparing "Install CMake 3.22.1 v.3.22.1".
@@ -15,6 +17,430 @@ Preparing "Install CMake 3.22.1 v.3.22.1".
 Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 "Install CMake 3.22.1 v.3.22.1" complete.
 "Install CMake 3.22.1 v.3.22.1" finished.
-Running Gradle task 'assembleRelease'...                          311.3s
+Running Gradle task 'assembleRelease'...                          271.4s
 Gradle build failed to produce an .apk file. It's likely that this file was generated under /home/runner/work/loom-app/loom-app/attendance-system/apps/employee_app/build, but the tool couldn't find it.
 === flutter build failed (1); retrying via Gradle directly ===
+
+Welcome to Gradle 8.12!
+
+Here are the highlights of this release:
+ - Enhanced error and warning reporting with the Problems API
+ - File-system watching support on Alpine Linux
+ - Build and test Swift 6 libraries and apps
+
+For more details see https://docs.gradle.org/8.12/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+> Task :app:ReleaseMinSdkCheck
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:compileFlutterBuildRelease
+> Task :app:packJniLibsflutterBuildRelease
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app_links:preBuild UP-TO-DATE
+> Task :app_links:preReleaseBuild UP-TO-DATE
+> Task :app_links:writeReleaseAarMetadata UP-TO-DATE
+> Task :connectivity_plus:preBuild UP-TO-DATE
+> Task :connectivity_plus:preReleaseBuild UP-TO-DATE
+> Task :connectivity_plus:writeReleaseAarMetadata UP-TO-DATE
+> Task :flutter_secure_storage:preBuild UP-TO-DATE
+> Task :flutter_secure_storage:preReleaseBuild UP-TO-DATE
+> Task :flutter_secure_storage:writeReleaseAarMetadata UP-TO-DATE
+> Task :path_provider_android:preBuild UP-TO-DATE
+> Task :path_provider_android:preReleaseBuild UP-TO-DATE
+> Task :path_provider_android:writeReleaseAarMetadata UP-TO-DATE
+> Task :shared_preferences_android:preBuild UP-TO-DATE
+> Task :shared_preferences_android:preReleaseBuild UP-TO-DATE
+> Task :shared_preferences_android:writeReleaseAarMetadata UP-TO-DATE
+> Task :sqflite_android:preBuild UP-TO-DATE
+> Task :sqflite_android:preReleaseBuild UP-TO-DATE
+> Task :sqflite_android:writeReleaseAarMetadata UP-TO-DATE
+> Task :url_launcher_android:preBuild UP-TO-DATE
+> Task :url_launcher_android:preReleaseBuild UP-TO-DATE
+> Task :url_launcher_android:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:cleanMergeReleaseAssets
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app_links:mergeReleaseShaders UP-TO-DATE
+> Task :app_links:compileReleaseShaders NO-SOURCE
+> Task :app_links:generateReleaseAssets UP-TO-DATE
+> Task :app_links:packageReleaseAssets UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseShaders UP-TO-DATE
+> Task :connectivity_plus:compileReleaseShaders NO-SOURCE
+> Task :connectivity_plus:generateReleaseAssets UP-TO-DATE
+> Task :connectivity_plus:packageReleaseAssets UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseShaders UP-TO-DATE
+> Task :flutter_secure_storage:compileReleaseShaders NO-SOURCE
+> Task :flutter_secure_storage:generateReleaseAssets UP-TO-DATE
+> Task :flutter_secure_storage:packageReleaseAssets UP-TO-DATE
+> Task :path_provider_android:mergeReleaseShaders UP-TO-DATE
+> Task :path_provider_android:compileReleaseShaders NO-SOURCE
+> Task :path_provider_android:generateReleaseAssets UP-TO-DATE
+> Task :path_provider_android:packageReleaseAssets UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseShaders UP-TO-DATE
+> Task :shared_preferences_android:compileReleaseShaders NO-SOURCE
+> Task :shared_preferences_android:generateReleaseAssets UP-TO-DATE
+> Task :shared_preferences_android:packageReleaseAssets UP-TO-DATE
+> Task :sqflite_android:mergeReleaseShaders UP-TO-DATE
+> Task :sqflite_android:compileReleaseShaders NO-SOURCE
+> Task :sqflite_android:generateReleaseAssets UP-TO-DATE
+> Task :sqflite_android:packageReleaseAssets UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseShaders UP-TO-DATE
+> Task :url_launcher_android:compileReleaseShaders NO-SOURCE
+> Task :url_launcher_android:generateReleaseAssets UP-TO-DATE
+> Task :url_launcher_android:packageReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:copyFlutterAssetsRelease
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app_links:generateReleaseResValues UP-TO-DATE
+> Task :app_links:generateReleaseResources UP-TO-DATE
+> Task :app_links:packageReleaseResources UP-TO-DATE
+> Task :connectivity_plus:generateReleaseResValues UP-TO-DATE
+> Task :connectivity_plus:generateReleaseResources UP-TO-DATE
+> Task :connectivity_plus:packageReleaseResources UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseResValues UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseResources UP-TO-DATE
+> Task :flutter_secure_storage:packageReleaseResources UP-TO-DATE
+> Task :path_provider_android:generateReleaseResValues UP-TO-DATE
+> Task :path_provider_android:generateReleaseResources UP-TO-DATE
+> Task :path_provider_android:packageReleaseResources UP-TO-DATE
+> Task :shared_preferences_android:generateReleaseResValues UP-TO-DATE
+> Task :shared_preferences_android:generateReleaseResources UP-TO-DATE
+> Task :shared_preferences_android:packageReleaseResources UP-TO-DATE
+> Task :sqflite_android:generateReleaseResValues UP-TO-DATE
+> Task :sqflite_android:generateReleaseResources UP-TO-DATE
+> Task :sqflite_android:packageReleaseResources UP-TO-DATE
+> Task :url_launcher_android:generateReleaseResValues UP-TO-DATE
+> Task :url_launcher_android:generateReleaseResources UP-TO-DATE
+> Task :url_launcher_android:packageReleaseResources UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app_links:extractDeepLinksRelease UP-TO-DATE
+> Task :app_links:processReleaseManifest UP-TO-DATE
+> Task :connectivity_plus:extractDeepLinksRelease UP-TO-DATE
+> Task :connectivity_plus:processReleaseManifest UP-TO-DATE
+> Task :flutter_secure_storage:extractDeepLinksRelease UP-TO-DATE
+> Task :flutter_secure_storage:processReleaseManifest UP-TO-DATE
+> Task :path_provider_android:extractDeepLinksRelease UP-TO-DATE
+> Task :path_provider_android:processReleaseManifest UP-TO-DATE
+> Task :shared_preferences_android:extractDeepLinksRelease UP-TO-DATE
+> Task :shared_preferences_android:processReleaseManifest UP-TO-DATE
+> Task :sqflite_android:extractDeepLinksRelease UP-TO-DATE
+> Task :sqflite_android:processReleaseManifest UP-TO-DATE
+> Task :url_launcher_android:extractDeepLinksRelease UP-TO-DATE
+> Task :url_launcher_android:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app_links:parseReleaseLocalResources UP-TO-DATE
+> Task :app_links:generateReleaseRFile UP-TO-DATE
+> Task :connectivity_plus:parseReleaseLocalResources UP-TO-DATE
+> Task :connectivity_plus:generateReleaseRFile UP-TO-DATE
+> Task :flutter_secure_storage:parseReleaseLocalResources UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseRFile UP-TO-DATE
+> Task :path_provider_android:parseReleaseLocalResources UP-TO-DATE
+> Task :path_provider_android:generateReleaseRFile UP-TO-DATE
+> Task :shared_preferences_android:parseReleaseLocalResources UP-TO-DATE
+> Task :shared_preferences_android:generateReleaseRFile UP-TO-DATE
+> Task :sqflite_android:parseReleaseLocalResources UP-TO-DATE
+> Task :sqflite_android:generateReleaseRFile UP-TO-DATE
+> Task :url_launcher_android:parseReleaseLocalResources UP-TO-DATE
+> Task :url_launcher_android:generateReleaseRFile UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app_links:javaPreCompileRelease UP-TO-DATE
+> Task :app_links:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app_links:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :connectivity_plus:javaPreCompileRelease UP-TO-DATE
+> Task :connectivity_plus:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :connectivity_plus:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseBuildConfig UP-TO-DATE
+> Task :flutter_secure_storage:javaPreCompileRelease UP-TO-DATE
+> Task :flutter_secure_storage:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :flutter_secure_storage:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :path_provider_android:javaPreCompileRelease UP-TO-DATE
+> Task :path_provider_android:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :path_provider_android:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :shared_preferences_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared_preferences_android:compileReleaseKotlin UP-TO-DATE
+> Task :shared_preferences_android:javaPreCompileRelease UP-TO-DATE
+> Task :shared_preferences_android:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :shared_preferences_android:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :sqflite_android:javaPreCompileRelease UP-TO-DATE
+> Task :sqflite_android:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :sqflite_android:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :url_launcher_android:generateReleaseBuildConfig UP-TO-DATE
+> Task :url_launcher_android:javaPreCompileRelease UP-TO-DATE
+> Task :url_launcher_android:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :url_launcher_android:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:compileReleaseKotlin UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app_links:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app_links:processReleaseJavaRes NO-SOURCE
+> Task :app_links:createFullJarRelease UP-TO-DATE
+> Task :app_links:extractProguardFiles UP-TO-DATE
+> Task :app_links:generateReleaseLintModel UP-TO-DATE
+> Task :app_links:prepareLintJarForPublish UP-TO-DATE
+> Task :connectivity_plus:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :connectivity_plus:processReleaseJavaRes NO-SOURCE
+> Task :connectivity_plus:createFullJarRelease UP-TO-DATE
+> Task :connectivity_plus:extractProguardFiles UP-TO-DATE
+> Task :connectivity_plus:generateReleaseLintModel UP-TO-DATE
+> Task :connectivity_plus:prepareLintJarForPublish UP-TO-DATE
+> Task :flutter_secure_storage:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :flutter_secure_storage:processReleaseJavaRes NO-SOURCE
+> Task :flutter_secure_storage:createFullJarRelease UP-TO-DATE
+> Task :flutter_secure_storage:extractProguardFiles UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseLintModel UP-TO-DATE
+> Task :flutter_secure_storage:prepareLintJarForPublish UP-TO-DATE
+> Task :path_provider_android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :path_provider_android:processReleaseJavaRes NO-SOURCE
+> Task :path_provider_android:createFullJarRelease UP-TO-DATE
+> Task :path_provider_android:extractProguardFiles UP-TO-DATE
+> Task :path_provider_android:generateReleaseLintModel UP-TO-DATE
+> Task :path_provider_android:prepareLintJarForPublish UP-TO-DATE
+> Task :shared_preferences_android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :shared_preferences_android:processReleaseJavaRes UP-TO-DATE
+> Task :shared_preferences_android:createFullJarRelease UP-TO-DATE
+> Task :shared_preferences_android:extractProguardFiles UP-TO-DATE
+> Task :shared_preferences_android:generateReleaseLintModel UP-TO-DATE
+> Task :shared_preferences_android:prepareLintJarForPublish UP-TO-DATE
+> Task :sqflite_android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :sqflite_android:processReleaseJavaRes NO-SOURCE
+> Task :sqflite_android:createFullJarRelease UP-TO-DATE
+> Task :sqflite_android:extractProguardFiles UP-TO-DATE
+> Task :sqflite_android:generateReleaseLintModel UP-TO-DATE
+> Task :sqflite_android:prepareLintJarForPublish UP-TO-DATE
+> Task :url_launcher_android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :url_launcher_android:processReleaseJavaRes NO-SOURCE
+> Task :url_launcher_android:createFullJarRelease UP-TO-DATE
+> Task :url_launcher_android:extractProguardFiles UP-TO-DATE
+> Task :url_launcher_android:generateReleaseLintModel UP-TO-DATE
+> Task :url_launcher_android:prepareLintJarForPublish UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app_links:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :app_links:mergeReleaseNativeLibs NO-SOURCE
+> Task :app_links:stripReleaseDebugSymbols NO-SOURCE
+> Task :app_links:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :app_links:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :app_links:extractReleaseAnnotations UP-TO-DATE
+> Task :app_links:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app_links:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app_links:prepareReleaseArtProfile UP-TO-DATE
+> Task :app_links:mergeReleaseJavaResource UP-TO-DATE
+> Task :app_links:syncReleaseLibJars UP-TO-DATE
+> Task :app_links:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseNativeLibs NO-SOURCE
+> Task :connectivity_plus:stripReleaseDebugSymbols NO-SOURCE
+> Task :connectivity_plus:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :connectivity_plus:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :connectivity_plus:extractReleaseAnnotations UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :connectivity_plus:prepareReleaseArtProfile UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseJavaResource UP-TO-DATE
+> Task :connectivity_plus:syncReleaseLibJars UP-TO-DATE
+> Task :connectivity_plus:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseNativeLibs NO-SOURCE
+> Task :flutter_secure_storage:stripReleaseDebugSymbols NO-SOURCE
+> Task :flutter_secure_storage:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :flutter_secure_storage:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :flutter_secure_storage:extractReleaseAnnotations UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :flutter_secure_storage:prepareReleaseArtProfile UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseJavaResource UP-TO-DATE
+> Task :flutter_secure_storage:syncReleaseLibJars UP-TO-DATE
+> Task :flutter_secure_storage:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :path_provider_android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :path_provider_android:mergeReleaseNativeLibs NO-SOURCE
+> Task :path_provider_android:stripReleaseDebugSymbols NO-SOURCE
+> Task :path_provider_android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :path_provider_android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :path_provider_android:extractReleaseAnnotations UP-TO-DATE
+> Task :path_provider_android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :path_provider_android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :path_provider_android:prepareReleaseArtProfile UP-TO-DATE
+> Task :path_provider_android:mergeReleaseJavaResource UP-TO-DATE
+> Task :path_provider_android:syncReleaseLibJars UP-TO-DATE
+> Task :path_provider_android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseNativeLibs NO-SOURCE
+> Task :shared_preferences_android:stripReleaseDebugSymbols NO-SOURCE
+> Task :shared_preferences_android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :shared_preferences_android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :shared_preferences_android:extractReleaseAnnotations UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :shared_preferences_android:prepareReleaseArtProfile UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseJavaResource UP-TO-DATE
+> Task :shared_preferences_android:syncReleaseLibJars UP-TO-DATE
+> Task :shared_preferences_android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :sqflite_android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :sqflite_android:mergeReleaseNativeLibs NO-SOURCE
+> Task :sqflite_android:stripReleaseDebugSymbols NO-SOURCE
+> Task :sqflite_android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :sqflite_android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :sqflite_android:extractReleaseAnnotations UP-TO-DATE
+> Task :sqflite_android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :sqflite_android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :sqflite_android:prepareReleaseArtProfile UP-TO-DATE
+> Task :sqflite_android:mergeReleaseJavaResource UP-TO-DATE
+> Task :sqflite_android:syncReleaseLibJars UP-TO-DATE
+> Task :sqflite_android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseNativeLibs NO-SOURCE
+> Task :url_launcher_android:stripReleaseDebugSymbols NO-SOURCE
+> Task :url_launcher_android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :url_launcher_android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :url_launcher_android:extractReleaseAnnotations UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :url_launcher_android:prepareReleaseArtProfile UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseJavaResource UP-TO-DATE
+> Task :url_launcher_android:syncReleaseLibJars UP-TO-DATE
+> Task :url_launcher_android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :app_links:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :connectivity_plus:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :flutter_secure_storage:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :path_provider_android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :shared_preferences_android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :sqflite_android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :url_launcher_android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :app_links:generateReleaseLintVitalModel UP-TO-DATE
+> Task :connectivity_plus:generateReleaseLintVitalModel UP-TO-DATE
+> Task :flutter_secure_storage:generateReleaseLintVitalModel UP-TO-DATE
+> Task :path_provider_android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :shared_preferences_android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :sqflite_android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :url_launcher_android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:configureCMakeRelWithDebInfo[x86]
+> Task :app:buildCMakeRelWithDebInfo[x86]
+> Task :app:configureCMakeRelWithDebInfo[x86_64]
+> Task :app:buildCMakeRelWithDebInfo[x86_64]
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :app_links:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :connectivity_plus:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :flutter_secure_storage:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :path_provider_android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :shared_preferences_android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :sqflite_android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :url_launcher_android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs
+> Task :app:stripReleaseDebugSymbols
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata UP-TO-DATE
+> Task :app_links:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :connectivity_plus:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :flutter_secure_storage:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :path_provider_android:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :shared_preferences_android:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :sqflite_android:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :url_launcher_android:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :flutter_secure_storage:lintVitalAnalyzeRelease
+> Task :connectivity_plus:lintVitalAnalyzeRelease
+> Task :app_links:lintVitalAnalyzeRelease
+> Task :path_provider_android:lintVitalAnalyzeRelease
+> Task :sqflite_android:lintVitalAnalyzeRelease
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :app:convertLinkedResourcesToProtoRelease UP-TO-DATE
+
+> Task :app:minifyReleaseWithR8
+Supplied proguard configuration does not exist: /home/runner/work/loom-app/loom-app/attendance-system/apps/employee_app/android/app/proguard-rules.pro
+
+> Task :url_launcher_android:lintVitalAnalyzeRelease
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease UP-TO-DATE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :app_links:bundleReleaseAar UP-TO-DATE
+> Task :app_links:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app_links:mergeReleaseResources UP-TO-DATE
+> Task :app_links:verifyReleaseResources UP-TO-DATE
+> Task :app_links:assembleRelease UP-TO-DATE
+> Task :connectivity_plus:bundleReleaseAar UP-TO-DATE
+> Task :connectivity_plus:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :connectivity_plus:mergeReleaseResources UP-TO-DATE
+> Task :connectivity_plus:verifyReleaseResources UP-TO-DATE
+> Task :connectivity_plus:assembleRelease UP-TO-DATE
+> Task :flutter_secure_storage:bundleReleaseAar UP-TO-DATE
+> Task :flutter_secure_storage:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :flutter_secure_storage:mergeReleaseResources UP-TO-DATE
+> Task :flutter_secure_storage:verifyReleaseResources UP-TO-DATE
+> Task :flutter_secure_storage:assembleRelease UP-TO-DATE
+> Task :path_provider_android:bundleReleaseAar UP-TO-DATE
+> Task :path_provider_android:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :path_provider_android:mergeReleaseResources UP-TO-DATE
+> Task :path_provider_android:verifyReleaseResources UP-TO-DATE
+> Task :path_provider_android:assembleRelease UP-TO-DATE
+> Task :shared_preferences_android:bundleReleaseAar UP-TO-DATE
+> Task :shared_preferences_android:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :shared_preferences_android:mergeReleaseResources UP-TO-DATE
+> Task :shared_preferences_android:verifyReleaseResources UP-TO-DATE
+> Task :shared_preferences_android:assembleRelease UP-TO-DATE
+> Task :sqflite_android:bundleReleaseAar UP-TO-DATE
+> Task :sqflite_android:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :sqflite_android:mergeReleaseResources UP-TO-DATE
+> Task :sqflite_android:verifyReleaseResources UP-TO-DATE
+> Task :sqflite_android:assembleRelease UP-TO-DATE
+> Task :url_launcher_android:bundleReleaseAar UP-TO-DATE
+> Task :url_launcher_android:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :url_launcher_android:mergeReleaseResources UP-TO-DATE
+> Task :url_launcher_android:verifyReleaseResources UP-TO-DATE
+> Task :url_launcher_android:assembleRelease UP-TO-DATE
+> Task :shared_preferences_android:lintVitalAnalyzeRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:compileReleaseArtProfile UP-TO-DATE
+> Task :app:shrinkReleaseRes UP-TO-DATE
+> Task :app:convertShrunkResourcesToBinaryRelease UP-TO-DATE
+> Task :app:optimizeReleaseResources UP-TO-DATE
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/loom-app/loom-app/attendance-system/apps/employee_app/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.12/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 40s
+332 actionable tasks: 36 executed, 296 up-to-date
+=== apk files produced ===

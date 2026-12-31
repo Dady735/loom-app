@@ -98,6 +98,7 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'release' }}
         run: |
           set -o pipefail
+          set +e
           if [ -n "${{ vars.SUPABASE_URL }}" ]; then
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
@@ -106,21 +107,32 @@ jobs:
               --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}" \
               2>&1 | tee build.log
           else
-            echo "::warning::SUPABASE_URL/SUPABASE_ANON_KEY repository variables are not set — building with placeholders. The resulting APKs will show a configuration error until rebuilt with real values."
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
               --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key \
               2>&1 | tee build.log
+          fi
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ $code -ne 0 ]; then
+            # The Flutter tool sometimes dies without echoing Gradle's error.
+            # Re-run the same Gradle task directly so the real failure is in
+            # the log (this step still fails afterwards).
+            echo "=== flutter build failed ($code); retrying via Gradle directly ===" | tee -a build.log
+            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../../build.log) || true
+            exit $code
           fi
 
       - name: Annotate Employee build failure
         if: failure()
         working-directory: attendance-system/apps/employee_app
         run: |
+          echo "---- build.log: failures ----"
+          grep -aiE "FAILURE|error:|^e: |exception|killed|out of memory|Unresolved" build.log 2>/dev/null | tail -n 30 || true
           echo "---- build.log tail ----"
-          tail -n 60 build.log 2>/dev/null || true
-          tail -n 20 build.log 2>/dev/null \
-            | tr -d '\r' | sed -E 's/^/::error::/' || true
+          tail -n 40 build.log 2>/dev/null || true
+          grep -aiE "FAILURE|error:|^e: |exception|killed|out of memory|Unresolved" build.log 2>/dev/null \
+            | tail -n 18 | tr -d '\r' | sed -E 's/^/::error::/' || true
 
       - name: Bundle Employee APK into Admin app
         run: |
@@ -134,6 +146,7 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'release' }}
         run: |
           set -o pipefail
+          set +e
           if [ -n "${{ vars.SUPABASE_URL }}" ]; then
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
@@ -147,15 +160,27 @@ jobs:
               --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key \
               2>&1 | tee build.log
           fi
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ $code -ne 0 ]; then
+            # The Flutter tool sometimes dies without echoing Gradle's error.
+            # Re-run the same Gradle task directly so the real failure is in
+            # the log (this step still fails afterwards).
+            echo "=== flutter build failed ($code); retrying via Gradle directly ===" | tee -a build.log
+            (cd android && ./gradlew assembleRelease --stacktrace 2>&1 | tee -a ../../build.log) || true
+            exit $code
+          fi
 
       - name: Annotate Admin build failure
         if: failure()
         working-directory: attendance-system/apps/admin_app
         run: |
+          echo "---- build.log: failures ----"
+          grep -aiE "FAILURE|error:|^e: |exception|killed|out of memory|Unresolved" build.log 2>/dev/null | tail -n 30 || true
           echo "---- build.log tail ----"
-          tail -n 60 build.log 2>/dev/null || true
-          tail -n 20 build.log 2>/dev/null \
-            | tr -d '\r' | sed -E 's/^/::error::/' || true
+          tail -n 40 build.log 2>/dev/null || true
+          grep -aiE "FAILURE|error:|^e: |exception|killed|out of memory|Unresolved" build.log 2>/dev/null \
+            | tail -n 18 | tr -d '\r' | sed -E 's/^/::error::/' || true
 
       - name: Collect APKs
         run: |

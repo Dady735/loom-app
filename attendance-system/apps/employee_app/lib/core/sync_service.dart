@@ -48,7 +48,7 @@ class SyncService {
     var pushed = 0;
     var failed = 0;
     String? firstError;
-    final deviceId = await deviceId();
+    final deviceIdValue = await deviceId();
 
     for (final row in pending) {
       final eventId = row['event_id'] as String;
@@ -62,7 +62,7 @@ class SyncService {
             'event_type': row['event_type'],
             'device_timestamp': row['device_timestamp'],
             'is_offline': (row['is_offline'] as int) == 1,
-            'device_id': deviceId,
+            'device_id': deviceIdValue,
           },
           onConflict: 'id',
           ignoreDuplicates: true,

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import 'app/config.dart';
 import 'core/format.dart';
 import 'core/local_attendance.dart';
 import 'core/local_db.dart';

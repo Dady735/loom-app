@@ -78,6 +78,20 @@ jobs:
             | sed -E 's/^/::error::/' || true
           if [ $code -ne 0 ]; then exit $code; fi
 
+      - name: Analyze Admin app
+        id: analyze_admin
+        working-directory: attendance-system/apps/admin_app
+        run: |
+          flutter pub get
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          code=$?
+          set -e
+          cat analyze.log || true
+          grep -E "error •|warning •" analyze.log | head -n 20 \
+            | sed -E 's/^/::error::/' || true
+          if [ $code -ne 0 ]; then exit $code; fi
+
       - name: Build Employee APK
         working-directory: attendance-system/apps/employee_app
         env:
@@ -111,20 +125,6 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'release' }}"
           cp "attendance-system/apps/employee_app/build/app/outputs/flutter-apk/app-${MODE}.apk" \
              attendance-system/apps/admin_app/assets/employee_app.apk
-
-      - name: Analyze Admin app
-        id: analyze_admin
-        working-directory: attendance-system/apps/admin_app
-        run: |
-          flutter pub get
-          set +e
-          flutter analyze --no-fatal-infos > analyze.log 2>&1
-          code=$?
-          set -e
-          cat analyze.log || true
-          grep -E "error •|warning •" analyze.log | head -n 20 \
-            | sed -E 's/^/::error::/' || true
-          if [ $code -ne 0 ]; then exit $code; fi
 
       - name: Build Admin APK
         working-directory: attendance-system/apps/admin_app

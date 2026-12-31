@@ -52,7 +52,6 @@ jobs:
           flutter --version
           java -version
           echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
-          ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}" 2>/dev/null || true
 
       - name: Bootstrap Gradle wrappers
         run: bash attendance-system/scripts/bootstrap_gradle_wrapper.sh
@@ -63,25 +62,49 @@ jobs:
           dart pub get
           dart test
 
+      - name: Analyze Employee app
+        id: analyze_employee
+        working-directory: attendance-system/apps/employee_app
+        run: |
+          flutter pub get
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          code=$?
+          set -e
+          # Print + republish problems as check annotations so the failure is
+          # readable without downloading the (large) raw log.
+          cat analyze.log || true
+          grep -E "error •|warning •" analyze.log | head -n 20 \
+            | sed -E 's/^/::error::/' || true
+          if [ $code -ne 0 ]; then exit $code; fi
+
       - name: Build Employee APK
         working-directory: attendance-system/apps/employee_app
         env:
           MODE: ${{ github.event.inputs.mode || 'release' }}
         run: |
-          flutter pub get
-          flutter analyze
+          set -o pipefail
           if [ -n "${{ vars.SUPABASE_URL }}" ]; then
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
               --dart-define=SUPABASE_ANON_KEY="${{ vars.SUPABASE_ANON_KEY }}" \
               --dart-define=EMPLOYEE_APK_URL="${{ vars.EMPLOYEE_APK_URL }}" \
-              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}"
+              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}" \
+              2>&1 | tee build.log
           else
             echo "::warning::SUPABASE_URL/SUPABASE_ANON_KEY repository variables are not set — building with placeholders. The resulting APKs will show a configuration error until rebuilt with real values."
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
-              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key
+              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key \
+              2>&1 | tee build.log
           fi
+
+      - name: Annotate Employee build failure
+        if: failure()
+        working-directory: attendance-system/apps/employee_app
+        run: |
+          grep -iE "error|failed|exception|unresolved" build.log 2>/dev/null \
+            | head -n 25 | sed -E 's/^/::error::/' || true
 
       - name: Bundle Employee APK into Admin app
         run: |
@@ -89,24 +112,46 @@ jobs:
           cp "attendance-system/apps/employee_app/build/app/outputs/flutter-apk/app-${MODE}.apk" \
              attendance-system/apps/admin_app/assets/employee_app.apk
 
+      - name: Analyze Admin app
+        id: analyze_admin
+        working-directory: attendance-system/apps/admin_app
+        run: |
+          flutter pub get
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          code=$?
+          set -e
+          cat analyze.log || true
+          grep -E "error •|warning •" analyze.log | head -n 20 \
+            | sed -E 's/^/::error::/' || true
+          if [ $code -ne 0 ]; then exit $code; fi
+
       - name: Build Admin APK
         working-directory: attendance-system/apps/admin_app
         env:
           MODE: ${{ github.event.inputs.mode || 'release' }}
         run: |
-          flutter pub get
-          flutter analyze
+          set -o pipefail
           if [ -n "${{ vars.SUPABASE_URL }}" ]; then
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
               --dart-define=SUPABASE_ANON_KEY="${{ vars.SUPABASE_ANON_KEY }}" \
               --dart-define=EMPLOYEE_APK_URL="${{ vars.EMPLOYEE_APK_URL }}" \
-              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}"
+              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}" \
+              2>&1 | tee build.log
           else
             flutter build apk --${MODE:-release} \
               --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
-              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key
+              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key \
+              2>&1 | tee build.log
           fi
+
+      - name: Annotate Admin build failure
+        if: failure()
+        working-directory: attendance-system/apps/admin_app
+        run: |
+          grep -iE "error|failed|exception|unresolved" build.log 2>/dev/null \
+            | head -n 25 | sed -E 's/^/::error::/' || true
 
       - name: Collect APKs
         run: |

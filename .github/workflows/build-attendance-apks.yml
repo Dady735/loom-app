@@ -1,0 +1,131 @@
+# Builds the Attendance & Salary system APKs (Employee + Admin) and uploads
+# them as downloadable workflow artifacts.
+#
+# Run manually: GitHub → Actions → "Build Attendance APKs" → Run workflow.
+# Required repository variables (Settings → Secrets and variables → Actions
+# → Variables): SUPABASE_URL, SUPABASE_ANON_KEY
+# Optional variables: EMPLOYEE_APK_URL, USE_EDGE_FUNCTION (true/false)
+#
+# The SUPABASE_ANON_KEY is the public anon key (safe to expose as a
+# variable); NEVER put the service-role key here or in the apps.
+name: Build Attendance APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode"
+        type: choice
+        options: [release, debug]
+        default: release
+      use_edge_function:
+        description: "Create employees via Edge Function"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "attendance-system/**"
+      - ".github/workflows/build-attendance-apks.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.32.0"
+          cache: true
+
+      - name: Verify environment
+        run: |
+          flutter --version
+          java -version
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}" 2>/dev/null || true
+
+      - name: Bootstrap Gradle wrappers
+        run: bash attendance-system/scripts/bootstrap_gradle_wrapper.sh
+
+      - name: Run shared-core unit tests
+        working-directory: attendance-system/packages/attendance_core
+        run: |
+          dart pub get
+          dart test
+
+      - name: Build Employee APK
+        working-directory: attendance-system/apps/employee_app
+        env:
+          MODE: ${{ github.event.inputs.mode || 'release' }}
+        run: |
+          flutter pub get
+          flutter analyze
+          if [ -n "${{ vars.SUPABASE_URL }}" ]; then
+            flutter build apk --${MODE:-release} \
+              --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
+              --dart-define=SUPABASE_ANON_KEY="${{ vars.SUPABASE_ANON_KEY }}" \
+              --dart-define=EMPLOYEE_APK_URL="${{ vars.EMPLOYEE_APK_URL }}" \
+              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}"
+          else
+            echo "::warning::SUPABASE_URL/SUPABASE_ANON_KEY repository variables are not set — building with placeholders. The resulting APKs will show a configuration error until rebuilt with real values."
+            flutter build apk --${MODE:-release} \
+              --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
+              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key
+          fi
+
+      - name: Bundle Employee APK into Admin app
+        run: |
+          MODE="${{ github.event.inputs.mode || 'release' }}"
+          cp "attendance-system/apps/employee_app/build/app/outputs/flutter-apk/app-${MODE}.apk" \
+             attendance-system/apps/admin_app/assets/employee_app.apk
+
+      - name: Build Admin APK
+        working-directory: attendance-system/apps/admin_app
+        env:
+          MODE: ${{ github.event.inputs.mode || 'release' }}
+        run: |
+          flutter pub get
+          flutter analyze
+          if [ -n "${{ vars.SUPABASE_URL }}" ]; then
+            flutter build apk --${MODE:-release} \
+              --dart-define=SUPABASE_URL="${{ vars.SUPABASE_URL }}" \
+              --dart-define=SUPABASE_ANON_KEY="${{ vars.SUPABASE_ANON_KEY }}" \
+              --dart-define=EMPLOYEE_APK_URL="${{ vars.EMPLOYEE_APK_URL }}" \
+              --dart-define=USE_EDGE_FUNCTION="${{ inputs.use_edge_function || false }}"
+          else
+            flutter build apk --${MODE:-release} \
+              --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
+              --dart-define=SUPABASE_ANON_KEY=placeholder-anon-key
+          fi
+
+      - name: Collect APKs
+        run: |
+          MODE="${{ github.event.inputs.mode || 'release' }}"
+          mkdir -p attendance-system/dist
+          cp "attendance-system/apps/employee_app/build/app/outputs/flutter-apk/app-${MODE}.apk" attendance-system/dist/employee_app.apk
+          cp "attendance-system/apps/admin_app/build/app/outputs/flutter-apk/app-${MODE}.apk" attendance-system/dist/admin_app.apk
+          ls -lh attendance-system/dist/
+
+      - name: Upload Employee APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: employee-app-apk
+          path: attendance-system/dist/employee_app.apk
+          if-no-files-found: error
+
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-app-apk
+          path: attendance-system/dist/admin_app.apk
+          if-no-files-found: error

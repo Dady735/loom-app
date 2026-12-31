@@ -1,0 +1,44 @@
+-- ============================================================================
+-- seed_first_admin.sql.example  —  TEMPLATE, do not run as-is.
+--
+-- Creates the first organization + settings row for a fresh deployment.
+-- The first ADMIN Auth user must be created in the Supabase Dashboard
+-- (Authentication -> Users -> Add user) because passwords must never be
+-- written into SQL files.
+--
+-- Steps:
+--   1. Run migrations 001 then 002 (SQL Editor).
+--   2. Run "Step A" below (replace ACME / Acme Widgets) and SAVE the id.
+--   3. Dashboard -> Authentication -> Users -> Add user:
+--        Email:    admin@yourcompany.com   (a real inbox you control)
+--        Password: <strong password>
+--        Auto-confirm user: ON
+--        User metadata (JSON):  {"organization_id": "<id from step A>",
+--                                "role": "admin", "full_name": "Your Name"}
+--      The handle_new_user() trigger then creates the matching profile row.
+--   4. Verify in SQL Editor (Step B) that a profiles row exists with
+--      role = 'admin'.
+--   5. Log in to the Admin app with that email/password.
+--      (Employees are then created from inside the Admin app — no SQL.)
+--
+-- IMPORTANT Supabase Auth setting (one-time):
+--   Authentication -> Providers -> Email -> disable "Confirm email".
+--   Why: employee accounts use synthetic emails
+--   (emp.<org>.<employee_id>@attend.local) that have no inbox, so employees
+--   could never click a confirmation link. Admin accounts are created by
+--   you directly. See docs/SETUP_SUPABASE.md for the full checklist.
+-- ============================================================================
+
+-- Step A: create organization + settings -------------------------------
+insert into public.organizations (name, code)
+values ('Acme Widgets', 'ACME')
+returning id, code;  -- ← copy this id into the Dashboard user metadata
+
+insert into public.organization_settings (organization_id, currency, timezone)
+select id, 'PKR', 'Asia/Karachi' from public.organizations where code = 'ACME';
+
+-- Step B: verify the admin profile was created by the trigger -----------
+select p.id, p.email, p.role, p.is_active, o.code as org_code
+from public.profiles p
+join public.organizations o on o.id = p.organization_id
+where p.role = 'admin';

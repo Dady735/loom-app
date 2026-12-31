@@ -1,0 +1,25 @@
+# Flutter / Dart build artifacts
+**/build/
+**/.dart_tool/
+**/.packages
+.dart_tool/
+build/
+*.iml
+.idea/
+
+# Android local config & signing (never commit secrets)
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+
+# Environment files (use --dart-define instead; see docs/)
+.env
+.env.local
+
+# Built APKs (produce via scripts/build-apks.sh or CI artifacts)
+*.apk
+!apps/admin_app/assets/employee_app.apk
+
+# Misc
+*.log

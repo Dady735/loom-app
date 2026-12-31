@@ -1,0 +1,2 @@
+PLACEHOLDER — replace with the real built Employee APK before building the Admin app.
+scripts/build-apks.sh does this automatically (builds the Employee APK first, copies it here, then builds the Admin APK). The Admin app ignores bundles smaller than 100KB and falls back to the configured EMPLOYEE_APK_URL.

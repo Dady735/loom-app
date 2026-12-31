@@ -146,7 +146,12 @@ plugins {
 android {
     namespace = "{application_id}"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pinned: some plugins (e.g. url_launcher_android) require NDK
+    // 27.x, which is newer than the value bundled with older Flutter
+    // releases. NDK versions are backward compatible. flutter.ndkVersion
+    // made Gradle refuse the build with
+    // "url_launcher_android requires Android NDK 27.0.12077973".
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
